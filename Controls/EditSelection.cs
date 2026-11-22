@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using static SensorClockViewer.Controls.PlotArrayControl;
 
 namespace SensorClockViewer.Controls
 {
