@@ -31,8 +31,10 @@ namespace SensorClockViewer.Pages
 		}
 		private void RefreshPlot(DbOperateService.TaskFlags tf)
 		{
+			bool firsttime = PlotArrayCtrl.OverallPlotRange.IsEmpty;
 			if((tf & DbOperateService.TaskFlags.Sensor) != 0) { PlotArrayCtrl.SetSensorData(dbOperateService?.GetSensorRecords()); }
 			if((tf & DbOperateService.TaskFlags.Weather) != 0) { PlotArrayCtrl.SetWeatherData(dbOperateService?.GetWeatherRecords()); }
+			if(firsttime) { PlotArrayCtrl.DefaultScaleAxes(); }
 		}
 		private bool OpenItem(string? path)
 		{

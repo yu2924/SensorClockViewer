@@ -18,7 +18,7 @@ namespace SensorClockViewer
 		public App()
 		{
 			InitializeComponent();
-			Debug.Print("UserDataDirectory={0}", AppInfo.UserDataDirectory);
+			Debug.Print("App.construst UserDataDirectory={0}", AppInfo.UserDataDirectory);
 			LiveDbPath = System.IO.Path.Combine(AppInfo.UserDataDirectory, "live.db");
 			ArchiveDirectory = System.IO.Path.Combine(AppInfo.UserDataDirectory, "Archives");
 			System.IO.Directory.CreateDirectory(AppInfo.UserDataDirectory);

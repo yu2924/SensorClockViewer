@@ -24,8 +24,9 @@ namespace SensorClockViewer
 		public static string AppVersion { get; } = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 		public static string CompanyName { get; } = (typeof(App).Assembly.GetCustomAttributes(typeof(AssemblyCompanyAttribute)).First() as AssemblyCompanyAttribute)?.Company ?? "unknown";
 		public static string Copyright { get; } = (typeof(App).Assembly.GetCustomAttributes(typeof(AssemblyCopyrightAttribute)).First() as AssemblyCopyrightAttribute)?.Copyright ?? "unknown";
-		public static string UserDataDirectory { get; } = IsAppPackaged()
-			? Windows.Storage.ApplicationData.Current.LocalFolder.Path
-			: System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), CompanyName, AppName);
+		//public static string UserDataDirectory { get; } = IsAppPackaged()
+		//	? Windows.Storage.ApplicationData.Current.LocalFolder.Path
+		//	: System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), CompanyName, AppName);
+		public static string UserDataDirectory { get; } = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), CompanyName, AppName);
 	}
 }
