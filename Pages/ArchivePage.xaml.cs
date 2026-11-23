@@ -39,6 +39,8 @@ namespace SensorClockViewer.Pages
 		private bool OpenItem(string? path)
 		{
 			if(dbOperateService != null) { dbOperateService.Dispose(); dbOperateService = null; }
+			PlotArrayCtrl.SetSensorData(null);
+			PlotArrayCtrl.SetWeatherData(null);
 			bool r = true;
 			if(path != null)
 			{

@@ -26,7 +26,6 @@ namespace SensorClockViewer.Pages
 		{
 			SelectOpPane(0);
 			RefreshPlot(DbOperateService.TaskFlags.Sensor | DbOperateService.TaskFlags.Weather);
-			PlotArrayCtrl.DefaultScaleAxes();
 		}
 		private void SelectOpPane(int i)
 		{
