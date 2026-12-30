@@ -10,7 +10,7 @@ namespace SensorClockViewer.Services
 {
 	public class FileListService : IDisposable, INotifyPropertyChanged
 	{
-		public ObservableCollection<FileItem> FileItemList { get; } = new();
+		public ObservableCollection<FileItem> FileItemList { get; } = [];
 		public FileItem.SortCriteria SortBy
 		{
 			get => itemComparer.SortBy;
@@ -26,20 +26,14 @@ namespace SensorClockViewer.Services
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propname));
 		}
 		public event PropertyChangedEventHandler? PropertyChanged;
-		private readonly string targetDirectory;
-		private readonly string targetFilter;
-		private FileSystemWatcher fileSystemWatcher = new();
+		private readonly FileSystemWatcher fileSystemWatcher = new();
 		private DispatcherQueue? dispatcherQueue;
 		private bool alreadyQueued = false;
-		private FileItem.Comparer itemComparer = new();
+		private readonly FileItem.Comparer itemComparer = new();
+		public string TargetPath { get => fileSystemWatcher.Path; }
 		// --------------------------------------------------------------------------------
-		public FileListService(string dir, string filter, bool recursive = false)
+		public FileListService()
 		{
-			targetDirectory = dir;
-			targetFilter = filter;
-			fileSystemWatcher.Path = dir;
-			fileSystemWatcher.Filter = filter;
-			fileSystemWatcher.IncludeSubdirectories = recursive;
 			fileSystemWatcher.NotifyFilter = NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite | NotifyFilters.CreationTime;
 			fileSystemWatcher.Changed += OnFileSystemWatcherChanged;
 			fileSystemWatcher.Created += OnFileSystemWatcherChanged;
@@ -51,9 +45,12 @@ namespace SensorClockViewer.Services
 			DeactivateWatcher();
 			fileSystemWatcher.Dispose();
 		}
-		public void ActivateWatcher(DispatcherQueue disp)
+		public void ActivateWatcher(DispatcherQueue disp, string dir, string filter, bool recursive)
 		{
 			FileItemList.Clear();
+			fileSystemWatcher.Path = dir;
+			fileSystemWatcher.Filter = filter;
+			fileSystemWatcher.IncludeSubdirectories = recursive;
 			RefillItems();
 			dispatcherQueue = disp;
 			alreadyQueued = false;
@@ -73,7 +70,7 @@ namespace SensorClockViewer.Services
 		}
 		private void RefillItems()
 		{
-			string[] existingpaths = Directory.EnumerateFiles(targetDirectory, targetFilter, SearchOption.TopDirectoryOnly).ToArray();
+			string[] existingpaths = Directory.EnumerateFiles(fileSystemWatcher.Path, fileSystemWatcher.Filter, SearchOption.TopDirectoryOnly).ToArray();
 			for(int i = FileItemList.Count - 1; 0 <= i; --i)
 			{
 				if(!existingpaths.Contains(FileItemList[i].Path)) { FileItemList.RemoveAt(i); }
@@ -98,8 +95,8 @@ namespace SensorClockViewer.Services
 		public enum SortDirection { Ascend, Descend };
 		public class Comparer : IComparer<FileItem>
 		{
-			private static readonly IComparer<string> cmpFileName = StringComparer.CurrentCultureIgnoreCase;
-			private static readonly DateTime dateTime0 = new DateTime(0);
+			private static readonly StringComparer cmpFileName = StringComparer.CurrentCultureIgnoreCase;
+			private static readonly DateTime dateTime0 = new(0);
 			private int sign;
 			public SortCriteria SortBy
 			{

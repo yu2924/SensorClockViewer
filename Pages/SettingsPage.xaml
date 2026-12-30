@@ -12,8 +12,9 @@
                 <Expander.Header>
                     <TextBlock Text="Settings" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                 </Expander.Header>
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="8" ColumnSpacing="8" RowSpacing="4" MaxWidth="480" HorizontalAlignment="Left">
-                    <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Server" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="8" ColumnSpacing="8" RowSpacing="4" MinWidth="640" HorizontalAlignment="Left">
+                    <!-- Server: ServerName, Port, UserName, Password -->
+                    <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="SensorClock Server" Style="{ThemeResource SubtitleTextBlockStyle}" />
                     <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="Host"/>
                     <TextBox Grid.Column="1" Grid.Row="1" PlaceholderText="e.g.: 192.168.1.10" Text="{x:Bind Settings.ServerName, Mode=TwoWay}"/>
                     <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="Port"/>
@@ -22,11 +23,19 @@
                     <TextBox Grid.Column="1" Grid.Row="3" Text="{x:Bind Settings.UserName, Mode=TwoWay}"/>
                     <TextBlock Grid.Column="0" Grid.Row="4" VerticalAlignment="Center" Text="Password"/>
                     <PasswordBox Grid.Column="1" Grid.Row="4" Password="{x:Bind Settings.Password, Mode=TwoWay}"/>
+                    <!-- Polling: IsAutoFetchEnabled, FetchIntervalSeconds -->
                     <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="5" Text="Polling" Style="{ThemeResource SubtitleTextBlockStyle}" Margin="0,16,0,0" />
                     <TextBlock Grid.Column="0" Grid.Row="6" VerticalAlignment="Center" Text="Auto Fetch"/>
                     <ToggleSwitch Grid.Column="1" Grid.Row="6" OffContent="Inactive" OnContent="Active" IsOn="{x:Bind Settings.IsAutoFetchEnabled, Mode=TwoWay}" />
                     <TextBlock Grid.Column="0" Grid.Row="7" VerticalAlignment="Center" Text="Interval (sec.)"/>
                     <NumberBox Grid.Column="1" Grid.Row="7" Minimum="10" Maximum="86400" SpinButtonPlacementMode="Inline" SmallChange="10" Text="{x:Bind Settings.FetchIntervalSeconds, Mode=TwoWay}"/>
+                    <!-- DataFolder -->
+                    <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="8" Text="Storage" Style="{ThemeResource SubtitleTextBlockStyle}" Margin="0,16,0,0" />
+                    <TextBlock Grid.Column="0" Grid.Row="9" VerticalAlignment="Center" Text="Folder"/>
+                    <Grid Grid.Column="1" Grid.Row="9" ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" IsReadOnly="True" Text="{x:Bind Settings.DataFolder, Mode=OneWay}"/>
+                        <Button Grid.Column="1" Content="..." Click="DataFolderButton_Click"/>
+                    </Grid>
                 </Grid>
             </Expander>
             <Expander IsExpanded="True" ExpandDirection="Down" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">

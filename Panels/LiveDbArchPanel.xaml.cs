@@ -55,25 +55,19 @@ namespace SensorClockViewer.Panels
 		}
 		private void ReplaceDbOpService(DbOperateService? dcs)
 		{
-			if(dbOperateService != null)
-			{
-				dbOperateService.DataChanged -= OnDbOpDataChanged;
-				dbOperateService.PropertyChanged -= OnDbOpPropertyChanged;
-			}
+			dbOperateService?.DataChanged -= OnDbOpDataChanged;
+			dbOperateService?.PropertyChanged -= OnDbOpPropertyChanged;
 			dbOperateService = dcs;
-			if(dbOperateService != null)
-			{
-				dbOperateService.PropertyChanged += OnDbOpPropertyChanged;
-				dbOperateService.DataChanged += OnDbOpDataChanged;
-			}
+			dbOperateService?.PropertyChanged += OnDbOpPropertyChanged;
+			dbOperateService?.DataChanged += OnDbOpDataChanged;
 			UpdateEnabledState();
 			ReflectArchiveRangeToTextBoxes();
 		}
 		private void ReplaceSelection(Controls.EditSelection? sel)
 		{
-			if(selection != null) { selection.PropertyChanged -= OnSelectionPropertyChanged; }
+			selection?.PropertyChanged -= OnSelectionPropertyChanged;
 			selection = sel;
-			if(selection != null) { selection.PropertyChanged += OnSelectionPropertyChanged; }
+			selection?.PropertyChanged += OnSelectionPropertyChanged;
 			ReflectSelectionToTextBoxes();
 		}
 		private void OnDbOpPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -166,7 +160,7 @@ namespace SensorClockViewer.Panels
 			var savepicker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(app.MainWindow.AppWindow.Id)
 			{
 				SuggestedFileName = filename,
-				SuggestedFolder = app.ArchiveDirectory,
+				SuggestedFolder = app.ArchFileListService.TargetPath,
 				CommitButtonText = "Create",
 				FileTypeChoices = { { "Database", new List<string> { ".db" } } },
 				DefaultFileExtension = ".db",

@@ -11,11 +11,11 @@ namespace SensorClockViewer.Controls
 			public DateTime To = DateTime.UtcNow;
 			public DateTimeRange() {}
 			public DateTimeRange(DateTime f, DateTime t) { From = (f <= t) ? f : t; To = (f <= t) ? t : f; }
-			public DateTimeRange Normalized() { return new((From <= To) ? From : To, (From <= To) ? To : From); }
+			public readonly DateTimeRange Normalized() { return new((From <= To) ? From : To, (From <= To) ? To : From); }
 			public static DateTimeRange Union(DateTimeRange a, DateTimeRange b) { return new DateTimeRange((a.From <= b.From) ? a.From : b.From, (a.To <= b.To) ? b.To : a.To); }
 			public static DateTimeRange operator |(DateTimeRange a, DateTimeRange b) { return Union(a, b); }
 		}
-		private DateTimeRange range = new DateTimeRange();
+		private DateTimeRange range = new();
 		public DateTimeRange Range
 		{
 			get => range;

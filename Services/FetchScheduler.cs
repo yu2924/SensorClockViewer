@@ -6,27 +6,24 @@ namespace SensorClockViewer.Services
 {
 	public class FetchScheduler : IDisposable
 	{
-		private readonly AppSettings settings;
-		public DbOperateService dbOperateService;
+		private readonly DbOperateService dbOperateService;
 		private CancellationTokenSource? autoFetchCts;
 		private Task? autoFetchTask;
-		public FetchScheduler(AppSettings s, DbOperateService dbs)
+		public int FetchIntervalSeconds { get; set; } = 300;
+		public bool IsRunning { get { return autoFetchTask != null; } }
+		public FetchScheduler(DbOperateService dbs)
 		{
-			settings = s;
 			dbOperateService = dbs;
-			settings.PropertyChanged += (s, e) =>
-			{
-				if((e.PropertyName == null) || (e.PropertyName == nameof(AppSettings.IsAutoFetchEnabled)) || (e.PropertyName == nameof(AppSettings.FetchIntervalSeconds)))
-				{
-					Stop();
-					if(settings.IsAutoFetchEnabled) { Start(); }
-				}
-			};
-			if(settings.IsAutoFetchEnabled) { Start(); }
 		}
 		public void Dispose()
 		{
 			Stop();
+		}
+		public void ApplySettings(AppSettings settings)
+		{
+			Stop();
+			FetchIntervalSeconds = settings.FetchIntervalSeconds;
+			if(settings.IsAutoFetchEnabled) { Start(); }
 		}
 		public void Start()
 		{
@@ -47,7 +44,7 @@ namespace SensorClockViewer.Services
 		{
 			while(!ct.IsCancellationRequested)
 			{
-				int interval = settings.FetchIntervalSeconds;
+				int interval = FetchIntervalSeconds;
 				if(interval <= 0) { interval = 300; }
 				try { await Task.Delay(TimeSpan.FromSeconds(interval), ct); }
 				catch(OperationCanceledException) { break; }

@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using System;
+using System.Diagnostics;
 
 namespace SensorClockViewer.Pages
 {
@@ -13,6 +15,29 @@ namespace SensorClockViewer.Pages
 		public SettingsPage()
 		{
 			InitializeComponent();
+		}
+		private async void DataFolderButton_Click(object sender, RoutedEventArgs e)
+		{
+			var app = (App)App.Current;
+			if(app.MainWindow == null) { Debug.Print("ERROR: MainWindow is null"); return; }
+			var picker = new Microsoft.Windows.Storage.Pickers.FolderPicker(app.MainWindow.AppWindow.Id)
+			{
+				Title = $"DataFolder - {AppName}",
+				SuggestedFolder = Settings.DataFolder,
+				CommitButtonText = "Change",
+			};
+			var rdlg = await picker.PickSingleFolderAsync();
+			if(rdlg is not null)
+			{
+				var path = rdlg.Path;
+				var attr = System.IO.File.GetAttributes(path);
+				if(attr.HasFlag(System.IO.FileAttributes.ReadOnly))
+				{
+					await MessageBoxes.ShowAsync(app.MainWindow.Content, "Error", "The selected folder is read-only.");
+					return;
+				}
+				Settings.DataFolder = path;
+			}
 		}
 	}
 }

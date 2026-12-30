@@ -27,6 +27,7 @@ namespace SensorClockViewer
 		//public static string UserDataDirectory { get; } = IsAppPackaged()
 		//	? Windows.Storage.ApplicationData.Current.LocalFolder.Path
 		//	: System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), CompanyName, AppName);
-		public static string UserDataDirectory { get; } = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), CompanyName, AppName);
+		public static string UserProfileDirectory { get; } = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), CompanyName, AppName);
+		public static string DefaultUserDataDirectory { get; } = UserProfileDirectory;
 	}
 }

@@ -12,7 +12,7 @@ namespace SensorClockViewer.Services
 	public class DatabaseService : IDisposable
 	{
 		public string FilePath { get; }
-		private string connectionString;
+		private readonly string connectionString;
 		public DatabaseService(string path)
 		{
 			FilePath = path;
@@ -69,14 +69,14 @@ namespace SensorClockViewer.Services
 				try
 				{
 					List<SensorRecord> seg = new(100);
-					var dbexecproc = ()=>
+					void dbexecproc()
 					{
 						iadded += conn.Execute(@"
 							insert or replace into SensorRecords (Dt, Temp, Humidity, Pressure, Co2, Iaq)
 							values (@Dt, @Temp, @Humidity, @Pressure, @Co2, @Iaq);", seg, tran);
 						cancellationtoken?.ThrowIfCancellationRequested();
 						progress?.Report((double)iadded / (double)numtotal);
-					};
+					}
 					var enm = records.GetEnumerator();
 					while(enm.MoveNext())
 					{
@@ -107,14 +107,14 @@ namespace SensorClockViewer.Services
 				try
 				{
 					List<WeatherRecord> seg = new(100);
-					var dbexecproc = () =>
+					void dbexecproc()
 					{
 						iadded += conn.Execute(@"
 							insert or replace into WeatherRecords (Dt, Temp, Pressure, Humidity, Clouds, WindSpeed, WindDeg, WeatherId, WeatherIcon)
 							values (@Dt, @Temp, @Pressure, @Humidity, @Clouds, @WindSpeed, @WindDeg, @WeatherId, @WeatherIcon);", seg, tran);
 						cancellationtoken?.ThrowIfCancellationRequested();
 						progress?.Report((double)iadded / (double)numtotal);
-					};
+					}
 					var enm = records.GetEnumerator();
 					while(enm.MoveNext())
 					{

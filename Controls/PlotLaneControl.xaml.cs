@@ -20,7 +20,7 @@ namespace SensorClockViewer.Controls
 			get { return (bool)GetValue(IsOpenProperty); }
 			set { SetValue(IsOpenProperty, value); }
 		}
-		private static readonly SolidColorBrush ToneBrushDefault = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+		private static readonly SolidColorBrush ToneBrushDefault = new(Windows.UI.Color.FromArgb(0, 0, 0, 0));
 		public static readonly DependencyProperty ToneBrushProperty = DependencyProperty.Register("ToneBrush", typeof(Brush), typeof(PlotLaneControl), new PropertyMetadata(ToneBrushDefault, (d, e) => { if(d is PlotLaneControl pl) { pl.OnToneBrushDidChange(); } }));
 		public Brush ToneBrush
 		{
@@ -143,12 +143,12 @@ namespace SensorClockViewer.Controls
 			InspectorCrosshair.MarkerColor = crosshairmarkercolor;
 			PlotCtrl.Refresh();
 		}
-		private ScottPlot.Color ConvertColorFromBrush(Brush? br)
+		private static ScottPlot.Color ConvertColorFromBrush(Brush? br)
 		{
 			if(br is SolidColorBrush sbr) { return ScottPlot.Color.FromSKColor(sbr.Color.ToSKColor()); }
 			return ScottPlot.Colors.Transparent;
 		}
-		private ScottPlot.Color ConvertColorFromDic(object? obj)
+		private static ScottPlot.Color ConvertColorFromDic(object? obj)
 		{
 			if(obj is Windows.UI.Color clr) { return ScottPlot.Color.FromSKColor(clr.ToSKColor()); }
 			return ScottPlot.Colors.Transparent;
@@ -157,9 +157,9 @@ namespace SensorClockViewer.Controls
 		// selection related
 		private void ReplaceSelectionObject(EditSelection? newsel)
 		{
-			if(selection != null) { selection.PropertyChanged -= OnSelectionPropertyChanged; }
+			selection?.PropertyChanged -= OnSelectionPropertyChanged;
 			selection = newsel;
-			if(selection != null) { selection.PropertyChanged += OnSelectionPropertyChanged; }
+			selection?.PropertyChanged += OnSelectionPropertyChanged;
 			ReflectSelectedRangeToSpan();
 		}
 		private void OnSelectionPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -197,7 +197,7 @@ namespace SensorClockViewer.Controls
 		// mouse event handlers
 		private ScottPlot.DataPoint? FindNearestFromMouse(ScottPlot.Coordinates mousecoords)
 		{
-			var plottable = PlotCtrl.Plot.PlottableList.Find((ScottPlot.IPlottable pl) => { return pl is ScottPlot.Plottables.SignalXY; });
+			var plottable = PlotCtrl.Plot.PlottableList.Find(pl => { return pl is ScottPlot.Plottables.SignalXY; });
 			if(plottable is ScottPlot.Plottables.SignalXY sigxy)
 			{
 				ScottPlot.DataPoint nearest = sigxy.Data.GetNearestX(mousecoords, PlotCtrl.Plot.LastRender);

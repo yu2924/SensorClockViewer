@@ -28,6 +28,7 @@ namespace SensorClockViewer
 			public bool IsAutoFetchEnabled { get; set; } = false;
 			public int FetchIntervalSeconds { get; set; } = 300;
 			public WindowStateContainer WindowState { get; set; } = new WindowStateContainer();
+			public string DataFolder { get; set; } = AppInfo.DefaultUserDataDirectory;
 		}
 		private RawProperties rawProperties = new RawProperties();
 		public string ServerName
@@ -64,6 +65,11 @@ namespace SensorClockViewer
 		{
 			get => rawProperties.WindowState;
 			set { rawProperties.WindowState = value; SetDirty(true); FirePropertyChanged(nameof(WindowStateContainer)); }
+		}
+		public string DataFolder
+		{
+			get => rawProperties.DataFolder;
+			set { rawProperties.DataFolder = value; SetDirty(true); FirePropertyChanged(nameof(DataFolder)); }
 		}
 		protected void FirePropertyChanged(string? propname)
 		{

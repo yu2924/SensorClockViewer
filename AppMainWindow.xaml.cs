@@ -21,7 +21,6 @@ namespace SensorClockViewer
 			SetupCustomTitleBar();
 			LoadWindowState();
 			Closed += (s, e) => SaveWindowState();
-			if(Content is FrameworkElement fe) { fe.Loaded += (s, e) => ValidateDatabase(); }
 			NavView.SelectionChanged += (s, e) => NavigateToSelectedPage();
 			NavView.SelectedItem = NavView.MenuItems[0];
 		}
@@ -72,17 +71,6 @@ namespace SensorClockViewer
 				Height = (double)AppWindow.Size.Height / scale,
 				PresenterKind = AppWindow.Presenter.Kind,
 			};
-		}
-		private async void ValidateDatabase()
-		{
-			App app = (App)App.Current;
-			if(!app.LiveDbOperateService.IsValid)
-			{
-				var rconf = await MessageBoxes.ShowConfirmAsync(Content, "Error", "Failed to load the database.\nDo you want to recreate the database?", "Recreate");
-				if(rconf != ContentDialogResult.Primary) { return; }
-				bool r = app.LiveDbOperateService.RecreateDbService(app.LiveDbPath);
-				if(!r) { await MessageBoxes.ShowAsync(Content, "Error", "Failed to recreate the database.\nPlease check the file system and restart."); }
-			}
 		}
 		private void NavigateToSelectedPage()
 		{

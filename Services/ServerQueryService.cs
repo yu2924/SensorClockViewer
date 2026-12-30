@@ -32,7 +32,7 @@ namespace SensorClockViewer.Services
 				httpClient.DefaultRequestHeaders.Authorization = null;
 			}
 		}
-		private string BuildUrl(AppSettings settings, string path, long? from, long? to)
+		private static string BuildUrl(AppSettings settings, string path, long? from, long? to)
 		{
 			string baseUrl = (settings.Port == 80)
 				? $"http://{settings.ServerName}"

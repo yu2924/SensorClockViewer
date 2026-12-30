@@ -11,13 +11,16 @@ namespace SensorClockViewer.Pages
 {
 	public sealed partial class ArchivePage : Page
 	{
-		private DbOperateService? dbOperateService = null;
+		private readonly DbOperateService dbOperateService = ((App)Application.Current).ArchDbOperateService;
 		public ArchivePage()
 		{
 			InitializeComponent();
 			ArchDbSensorTrimPanel.Selection = PlotArrayCtrl.SensorSelection;
 			ArchDbWeatherTrimPanel.Selection = PlotArrayCtrl.WeatherSelection;
 			Loaded += (s, e) => OnLoaded();
+			ArchDbSensorTrimPanel.DbOperateService = dbOperateService;
+			ArchDbWeatherTrimPanel.DbOperateService = dbOperateService;
+			dbOperateService.DataChanged += (s, e) => DispatcherQueue.TryEnqueue(() => RefreshPlot(e.TaskChanged));
 		}
 		private void OnLoaded()
 		{
@@ -32,33 +35,21 @@ namespace SensorClockViewer.Pages
 		private void RefreshPlot(DbOperateService.TaskFlags tf)
 		{
 			bool firsttime = PlotArrayCtrl.OverallPlotRange.IsEmpty;
-			if((tf & DbOperateService.TaskFlags.Sensor) != 0) { PlotArrayCtrl.SetSensorData(dbOperateService?.GetSensorRecords()); }
-			if((tf & DbOperateService.TaskFlags.Weather) != 0) { PlotArrayCtrl.SetWeatherData(dbOperateService?.GetWeatherRecords()); }
+			if((tf & DbOperateService.TaskFlags.Sensor) != 0) { PlotArrayCtrl.SetSensorData(dbOperateService.GetSensorRecords()); }
+			if((tf & DbOperateService.TaskFlags.Weather) != 0) { PlotArrayCtrl.SetWeatherData(dbOperateService.GetWeatherRecords()); }
 			if(firsttime) { PlotArrayCtrl.DefaultScaleAxes(); }
 		}
 		private bool OpenItem(string? path)
 		{
-			if(dbOperateService != null) { dbOperateService.Dispose(); dbOperateService = null; }
+			dbOperateService.CloseDbFile();
 			PlotArrayCtrl.SetSensorData(null);
 			PlotArrayCtrl.SetWeatherData(null);
 			bool r = true;
 			if(path != null)
 			{
 				Debug.Print("OpenItem file={0}", path);
-				dbOperateService = new(path, null);
-				if(dbOperateService.IsValid)
-				{
-					dbOperateService.DataChanged += (s, e) => DispatcherQueue.TryEnqueue(() => RefreshPlot(e.TaskChanged));
-				}
-				else
-				{
-					dbOperateService.Dispose();
-					dbOperateService = null;
-					r = false;
-				}
+				r = dbOperateService.OpenDbFile(path);
 			}
-			ArchDbSensorTrimPanel.DbOperateService = dbOperateService;
-			ArchDbWeatherTrimPanel.DbOperateService = dbOperateService;
 			RefreshPlot(DbOperateService.TaskFlags.Sensor | DbOperateService.TaskFlags.Weather);
 			DispatcherQueue.TryEnqueue(() => PlotArrayCtrl.DefaultScaleAxes());
 			return r;
@@ -66,7 +57,8 @@ namespace SensorClockViewer.Pages
 		private void CloseItem() => OpenItem(null);
 		private bool DeleteItems(string[] paths)
 		{
-			if((dbOperateService != null) && (dbOperateService.DbService != null) && paths.Contains(dbOperateService.DbService.FilePath)) { CloseItem(); }
+			string? activedbpath = dbOperateService.DbFilePath;
+			if(paths.Contains(activedbpath)) { CloseItem(); }
 			Debug.Print("DeleteItems numfiles={0}", paths.Length);
 			bool r = true;
 			try { foreach(var path in paths) { Debug.Print("deleting... \"{0}\"", path); System.IO.File.Delete(path); } }
@@ -103,10 +95,10 @@ namespace SensorClockViewer.Pages
 			StringBuilder fnlist = new();
 			for(int c = Math.Min(3, targets.Length), i = 0; i < c; ++i)
 			{
-				if(0 < i) { fnlist.Append("\n"); }
+				if(0 < i) { fnlist.Append('\n'); }
 				fnlist.Append(System.IO.Path.GetFileName(targets[i]));
 			}
-			if(3 < targets.Length) { fnlist.Append("\n..."); }
+			if(3 < targets.Length) { fnlist.Append('\n'); }
 			var rconf = await MessageBoxes.ShowConfirmAsync(this, "Confirm", string.Format("Are you sure to delete the selected {0} file(s)?\n\n{1}", targets.Length, fnlist), "Delete");
 			if(rconf != ContentDialogResult.Primary) { return; }
 			bool r = DeleteItems(targets);

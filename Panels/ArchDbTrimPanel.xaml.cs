@@ -12,7 +12,7 @@ namespace SensorClockViewer.Panels
 	{
 		// --------------------------------------------------------------------------------
 		// properties
-		private static readonly SolidColorBrush ToneBrushDefault = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+		private static readonly SolidColorBrush ToneBrushDefault = new(Windows.UI.Color.FromArgb(0, 0, 0, 0));
 		public static readonly DependencyProperty ToneBrushProperty = DependencyProperty.Register("ToneBrush", typeof(Brush), typeof(ArchDbTrimPanel), new PropertyMetadata(ToneBrushDefault));
 		public Brush ToneBrush
 		{
@@ -70,16 +70,16 @@ namespace SensorClockViewer.Panels
 		}
 		private void ReplaceDbOpService(DbOperateService? dos)
 		{
-			if(dbOperateService != null) { dbOperateService.PropertyChanged -= OnDbOpPropertyChanged; }
+			dbOperateService?.PropertyChanged -= OnDbOpPropertyChanged;
 			dbOperateService = dos;
-			if(dbOperateService != null) { dbOperateService.PropertyChanged += OnDbOpPropertyChanged; }
+			dbOperateService?.PropertyChanged += OnDbOpPropertyChanged;
 			UpdateEnabledState();
 		}
 		private void ReplaceSelection(Controls.EditSelection? sel)
 		{
-			if(selection != null) { selection.PropertyChanged -= OnSelectionPropertyChanged; }
+			selection?.PropertyChanged -= OnSelectionPropertyChanged;
 			selection = sel;
-			if(selection != null) { selection.PropertyChanged += OnSelectionPropertyChanged; }
+			selection?.PropertyChanged += OnSelectionPropertyChanged;
 			ReflectSelectionToTextBoxes();
 		}
 		private void OnDbOpPropertyChanged(object? sender, PropertyChangedEventArgs e)

@@ -35,46 +35,45 @@ namespace SensorClockViewer.Services
 		}
 		public delegate void DataChangedEventHandler(object? sender, DataChangedEventArgs e);
 		public event DataChangedEventHandler? DataChanged;
-		public DatabaseService? DbService { get; private set; }
-		public bool IsValid { get => DbService != null; }
+		private DatabaseService? dbService;
+		public string? DbFilePath { get => dbService?.FilePath; }
+		public bool IsValid { get => dbService != null; }
 		private CancellationTokenSource? taskCts;
 		// live db staff
 		private readonly AppSettings? settings;
 		private readonly ServerQueryService? serverQueryService;
 		public bool IsLiveDb { get => (settings != null) && (serverQueryService != null); }
 		// --------------------------------------------------------------------------------
-		public DbOperateService(string dbpath, AppSettings? s)
+		public DbOperateService(AppSettings? s)
 		{
 			if(s != null)
 			{
 				settings = s;
 				serverQueryService = new();
 			}
-			DbService = new(dbpath);
-			try { DbService.InitializeDatabase(IsLiveDb); }
-			catch { Debug.Print("InitializeDatabase() failed"); DbService.Dispose(); DbService = null; }
 		}
 		public void Dispose()
 		{
 			serverQueryService?.Dispose();
-			DbService?.Dispose();
+			dbService?.Dispose();
 		}
-		public bool RecreateDbService(string dbpath)
+		public bool OpenDbFile(string dbpath)
 		{
-			if(!IsLiveDb) { Debug.Print("WARNING: RecreateDbService() invalid call context"); return false; }
-			if(DbService != null)
+			CloseDbFile(false);
+			dbService = new(dbpath);
+			try { dbService.InitializeDatabase(IsLiveDb); }
+			catch { Debug.Print("ERROR: InitializeDatabase() failed"); dbService.Dispose(); dbService = null; }
+			if(dbService != null) { DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor | TaskFlags.Weather)); }
+			return dbService != null;
+		}
+		public void CloseDbFile(bool notify = true)
+		{
+			if(dbService != null)
 			{
-				string path = DbService.FilePath;
-				DbService.Dispose();
-				DbService = null;
-				if(System.IO.Path.Exists(path)) { try { System.IO.File.Delete(path); } catch { Debug.Print("File.Delete() failed"); } }
+				dbService.Dispose();
+				dbService = null;
+				if(notify) { DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor | TaskFlags.Weather)); }
 			}
-			bool r = false;
-			DbService = new(dbpath);
-			try { DbService.InitializeDatabase(IsLiveDb); r = true; }
-			catch { Debug.Print("InitializeDatabase() failed"); DbService.Dispose(); DbService = null; }
-			if(!r && System.IO.Path.Exists(dbpath)) { try { System.IO.File.Delete(dbpath); } catch { Debug.Print("File.Delete() failed"); } }
-			return r;
 		}
 		public void CancelAsyncTask()
 		{
@@ -85,7 +84,7 @@ namespace SensorClockViewer.Services
 		public async Task<TaskResult> FetchAllAsync()
 		{
 			if(!IsLiveDb) { Debug.Print("WARNING: FetchAllAsync() invalid call context"); return TaskResult.Failed; }
-			if((DbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
+			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Sensor | TaskFlags.Weather;
 			TaskProgress = -1;
@@ -97,14 +96,14 @@ namespace SensorClockViewer.Services
 					double stage = 0;
 					Progress<double> progcomb = new(pos => TaskProgress = (stage + pos * 0.5));
 					var sensorRecords = await serverQueryService.FetchSensorRecordsAsync(settings, null, null, taskCts.Token);
-					await DbService.UpsertSensorRecordsAsync(sensorRecords, taskCts.Token, progcomb);
+					await dbService.UpsertSensorRecordsAsync(sensorRecords, taskCts.Token, progcomb);
 					stage += 0.5;
 					var weatherRecords = await serverQueryService.FetchWeatherRecordsAsync(settings, null, null, taskCts.Token);
-					await DbService.UpsertWeatherRecordsAsync(weatherRecords, taskCts.Token, progcomb);
+					await dbService.UpsertWeatherRecordsAsync(weatherRecords, taskCts.Token, progcomb);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("FetchAllAsync() failed"); }
+				catch { Debug.Print("ERROR: FetchAllAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -114,7 +113,7 @@ namespace SensorClockViewer.Services
 		public async Task<TaskResult> FetchSensorAsync(DateTime? from = null, DateTime? to = null)
 		{
 			if(!IsLiveDb) { Debug.Print("WARNING: FetchSensorAsync() invalid call context"); return TaskResult.Failed; }
-			if((DbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
+			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Sensor;
 			TaskProgress = -1;
@@ -127,11 +126,11 @@ namespace SensorClockViewer.Services
 					long? tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : null;
 					long? tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : null;
 					var records = await serverQueryService.FetchSensorRecordsAsync(settings, tf, tt, taskCts.Token);
-					await DbService.UpsertSensorRecordsAsync(records, taskCts.Token, prog);
+					await dbService.UpsertSensorRecordsAsync(records, taskCts.Token, prog);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("FetchSensorAsync() failed"); }
+				catch { Debug.Print("ERROR: FetchSensorAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -141,7 +140,7 @@ namespace SensorClockViewer.Services
 		public async Task<TaskResult> FetchWeatherAsync(DateTime? from = null, DateTime? to = null)
 		{
 			if(!IsLiveDb) { Debug.Print("WARNING: FetchWeatherAsync() invalid call context"); return TaskResult.Failed; }
-			if((DbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
+			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Weather;
 			TaskProgress = -1;
@@ -154,11 +153,11 @@ namespace SensorClockViewer.Services
 					long? tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : null;
 					long? tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : null;
 					var records = await serverQueryService.FetchWeatherRecordsAsync(settings, tf, tt, taskCts.Token);
-					await DbService.UpsertWeatherRecordsAsync(records, taskCts.Token, prog);
+					await dbService.UpsertWeatherRecordsAsync(records, taskCts.Token, prog);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("FetchWeatherAsync() failed"); }
+				catch { Debug.Print("ERROR: FetchWeatherAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -169,7 +168,7 @@ namespace SensorClockViewer.Services
 		// delete
 		public async Task<TaskResult> DeleteSensorRecordsAsync(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return TaskResult.Failed; }
+			if(dbService == null) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Sensor;
 			TaskProgress = -1;
@@ -181,11 +180,11 @@ namespace SensorClockViewer.Services
 					Progress<double> prog = new(pos => TaskProgress = pos);
 					long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 					long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
-					await DbService.DeleteSensorRecordsAsync(tf, tt, taskCts.Token, prog);
+					await dbService.DeleteSensorRecordsAsync(tf, tt, taskCts.Token, prog);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("DeleteSensorRecordsAsync() failed"); }
+				catch { Debug.Print("ERROR: DeleteSensorRecordsAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -194,7 +193,7 @@ namespace SensorClockViewer.Services
 		}
 		public async Task<TaskResult> DeleteWeatherRecordsAsync(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return TaskResult.Failed; }
+			if(dbService == null) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Weather;
 			TaskProgress = -1;
@@ -206,11 +205,11 @@ namespace SensorClockViewer.Services
 					Progress<double> prog = new(pos => TaskProgress = pos);
 					long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 					long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
-					await DbService.DeleteWeatherRecordsAsync(tf, tt, taskCts.Token, prog);
+					await dbService.DeleteWeatherRecordsAsync(tf, tt, taskCts.Token, prog);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("DeleteWeatherRecordsAsync() failed"); }
+				catch { Debug.Print("ERROR: DeleteWeatherRecordsAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -221,7 +220,7 @@ namespace SensorClockViewer.Services
 		// archive
 		public async Task<TaskResult> CreateArchiveAsync(string archpath, DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return TaskResult.Failed; }
+			if(dbService == null) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Archive;
 			TaskProgress = -1;
@@ -238,11 +237,11 @@ namespace SensorClockViewer.Services
 					archdbs.InitializeDatabase(true);
 					long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 					long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
-					await DbService.CreateArchiveAsync(archdbs, tf, tt, taskCts.Token, prog);
+					await dbService.CreateArchiveAsync(archdbs, tf, tt, taskCts.Token, prog);
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("CreateArchiveAsync() failed"); }
+				catch { Debug.Print("ERROR: CreateArchiveAsync() failed"); }
 				try
 				{
 					if(r == TaskResult.Succeeded)
@@ -255,7 +254,7 @@ namespace SensorClockViewer.Services
 						if(System.IO.File.Exists(tmppath)) { System.IO.File.Delete(tmppath); }
 					}
 				}
-				catch(Exception e) { r = TaskResult.Failed; Debug.Print("file operation failed, {0}", e.Message); }
+				catch(Exception e) { r = TaskResult.Failed; Debug.Print("ERROR: file operation failed, {0}", e.Message); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -265,28 +264,28 @@ namespace SensorClockViewer.Services
 		// get
 		public IEnumerable<SensorRecord>? GetSensorRecords(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return null; }
+			if(dbService == null) { return null; }
 			long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 			long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
-			try { return DbService.GetSensorRecords(tf, tt); }
+			try { return dbService.GetSensorRecords(tf, tt); }
 			catch { return null; }
 		}
 		public IEnumerable<WeatherRecord>? GetWeatherRecords(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return null; }
+			if(dbService == null) { return null; }
 			long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 			long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
-			try { return DbService.GetWeatherRecords(tf, tt); }
+			try { return dbService.GetWeatherRecords(tf, tt); }
 			catch { return null; }
 		}
 		public Tuple<DateTime, DateTime>? GetSensorRange(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return null; }
+			if(dbService == null) { return null; }
 			long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 			long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
 			try
 			{
-				var rng = DbService.GetSensorRange(tf, tt);
+				var rng = dbService.GetSensorRange(tf, tt);
 				DateTime dtf = (rng != null) ? DateTimeOffset.FromUnixTimeSeconds(rng.Item1).DateTime : DateTime.MinValue;
 				DateTime dtt = (rng != null) ? DateTimeOffset.FromUnixTimeSeconds(rng.Item2).DateTime : DateTime.MinValue;
 				return new(dtf, dtt);
@@ -295,12 +294,12 @@ namespace SensorClockViewer.Services
 		}
 		public Tuple<DateTime, DateTime>? GetWeatherRange(DateTime? from = null, DateTime? to = null)
 		{
-			if(DbService == null) { return null; }
+			if(dbService == null) { return null; }
 			long tf = (from != null) ? new DateTimeOffset(DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 			long tt = (to != null) ? new DateTimeOffset(DateTime.SpecifyKind(to.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : long.MaxValue;
 			try
 			{
-				var rng = DbService.GetWeatherRange(tf, tt);
+				var rng = dbService.GetWeatherRange(tf, tt);
 				DateTime dtf = (rng != null) ? DateTimeOffset.FromUnixTimeSeconds(rng.Item1).DateTime : DateTime.MinValue;
 				DateTime dtt = (rng != null) ? DateTimeOffset.FromUnixTimeSeconds(rng.Item2).DateTime : DateTime.MinValue;
 				return new(dtf, dtt);

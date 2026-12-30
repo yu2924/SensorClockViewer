@@ -3,13 +3,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using SensorClockViewer.Controls;
 using SensorClockViewer.Services;
-using System.Diagnostics;
 
 namespace SensorClockViewer.Pages
 {
 	public sealed partial class LivePlotPage : Page
 	{
-		private DbOperateService dbOperateService = ((App)Application.Current).LiveDbOperateService;
+		private readonly DbOperateService dbOperateService = ((App)Application.Current).LiveDbOperateService;
 		public LivePlotPage()
 		{
 			InitializeComponent();

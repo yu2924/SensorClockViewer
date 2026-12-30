@@ -20,8 +20,8 @@ namespace SensorClockViewer.Controls
 			public DateTime to = DateTime.MinValue;
 			public PlotRange() { }
 			public PlotRange(DateTime f, DateTime t) { from = f; to = t; }
-			public bool IsNull { get => (from == DateTime.MinValue) && (to == DateTime.MinValue); }
-			public bool IsEmpty { get => from == to; }
+			public readonly bool IsNull { get => (from == DateTime.MinValue) && (to == DateTime.MinValue); }
+			public readonly bool IsEmpty { get => from == to; }
 			public static PlotRange Union(PlotRange a, PlotRange b)
 			{
 				if(a.IsNull) { return b; }
@@ -144,7 +144,7 @@ namespace SensorClockViewer.Controls
 				var ticks = RulerLane.PlotControl.Plot.Axes.Bottom.TickGenerator.Ticks;
 				for(int c = ticks.Length, i = 0; i < c; ++i)
 				{
-					bool longform = ticks[i].Label.Contains("\n");
+					bool longform = ticks[i].Label.Contains('\n');
 					DateTime dt = DateTime.FromOADate(ticks[i].Position);
 					ticks[i] = new ScottPlot.Tick(ticks[i].Position, dt.ToLocalTime().ToString(longform ? "yyyy-MM-dd\nHH:mm:ss" : "yyyy-MM-dd"));
 				}
