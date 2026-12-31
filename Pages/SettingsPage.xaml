@@ -59,17 +59,6 @@
                 <StackPanel Orientation="Vertical" Margin="8" Spacing="8">
                     <TextBlock Text="This software includes the following licensed components:"/>
                     <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="ScottPlot.WinUI" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                        <TextBlock Grid.Column="1" Grid.Row="1" Text="5.1.59"/>
-                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
-                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Scott Harden"/>
-                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
-                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/MIT">MIT</Hyperlink></Span></TextBlock>
-                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
-                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://scottplot.net/">https://scottplot.net/</Hyperlink></Span></TextBlock>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
                         <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Dapper" Style="{ThemeResource SubtitleTextBlockStyle}"/>
                         <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
                         <TextBlock Grid.Column="1" Grid.Row="1" Text="2.1.86"/>
@@ -90,6 +79,28 @@
                         <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/MIT">MIT</Hyperlink></Span></TextBlock>
                         <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
                         <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://docs.microsoft.com/dotnet/standard/data/sqlite/">https://docs.microsoft.com/dotnet/standard/data/sqlite/</Hyperlink></Span></TextBlock>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Microsoft.WindowsAppSDK" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
+                        <TextBlock Grid.Column="1" Grid.Row="1" Text="2.4.0"/>
+                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
+                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Microsoft"/>
+                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
+                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.4.0/license">Microsoft.WindowsAppSDK</Hyperlink></Span></TextBlock>
+                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
+                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://github.com/microsoft/windowsappsdk">https://github.com/microsoft/windowsappsdk</Hyperlink></Span></TextBlock>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="ScottPlot.WinUI" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
+                        <TextBlock Grid.Column="1" Grid.Row="1" Text="5.1.59"/>
+                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
+                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Scott Harden"/>
+                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
+                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/MIT">MIT</Hyperlink></Span></TextBlock>
+                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
+                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://scottplot.net/">https://scottplot.net/</Hyperlink></Span></TextBlock>
                     </Grid>
                 </StackPanel>
             </Expander>
