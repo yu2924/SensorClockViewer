@@ -27,16 +27,15 @@ namespace SensorClockViewer.Pages
 				CommitButtonText = "Change",
 			};
 			var rdlg = await picker.PickSingleFolderAsync();
-			if(rdlg is not null)
+			if((rdlg is not null) && (Settings.DataFolder != rdlg.Path))
 			{
-				var path = rdlg.Path;
-				var attr = System.IO.File.GetAttributes(path);
+				var attr = System.IO.File.GetAttributes(rdlg.Path);
 				if(attr.HasFlag(System.IO.FileAttributes.ReadOnly))
 				{
 					await MessageBoxes.ShowAsync(app.MainWindow.Content, "Error", "The selected folder is read-only.");
 					return;
 				}
-				Settings.DataFolder = path;
+				Settings.DataFolder = rdlg.Path;
 			}
 		}
 	}

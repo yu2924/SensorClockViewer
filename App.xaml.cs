@@ -24,7 +24,7 @@ namespace SensorClockViewer
 			InitializeComponent();
 			Settings = new AppSettings(System.IO.Path.Combine(AppInfo.UserProfileDirectory, "settings.json"));
 			userDataDirectory = Settings.DataFolder;
-			Debug.Print("App.construst UserDataDirectory={0}", userDataDirectory);
+			Debug.Print("[App] construst UserDataDirectory={0}", userDataDirectory);
 			System.IO.Directory.CreateDirectory(userDataDirectory);
 			System.IO.Directory.CreateDirectory(ArchiveDirectory);
 			LiveDbOperateService = new DbOperateService(Settings);
@@ -79,6 +79,7 @@ namespace SensorClockViewer
 		private async void OnDataFolderDidChange()
 		{
 			if(MainWindow == null) { return; }
+			if(userDataDirectory == Settings.DataFolder) { return; }
 			// stop
 			string? openarchrelpath = (ArchDbOperateService.DbFilePath != null) ? System.IO.Path.GetRelativePath(ArchiveDirectory, ArchDbOperateService.DbFilePath) : null;
 			LiveDbOperateService.CloseDbFile();
@@ -108,7 +109,7 @@ namespace SensorClockViewer
 			}
 			// restart
 			userDataDirectory = newdir;
-			Debug.Print("Settings.DataFolder did change: UserDataDirectory={0}", userDataDirectory);
+			Debug.Print("[App] OnDataFolderDidChange UserDataDirectory={0}", userDataDirectory);
 			LiveDbOperateService.OpenDbFile(LiveDbPath);
 			if(openarchrelpath != null) { ArchDbOperateService.OpenDbFile(System.IO.Path.Combine(ArchiveDirectory, openarchrelpath)); }
 			ArchFileListService.ActivateWatcher(MainWindow.DispatcherQueue, ArchiveDirectory, "*.db", false);
