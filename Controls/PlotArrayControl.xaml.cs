@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml.Controls;
 using ScottPlot;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
@@ -104,9 +105,9 @@ namespace SensorClockViewer.Controls
 			}
 			foreach(var lane in welanes)
 			{
-				if((lane == WeWindsLane) || (lane == WeIconsLane)) continue;
 				lane.PlotControl.Menu?.Clear();
-				lane.PlotControl.Menu?.Add("Autoscale", (plot) => { plot.Axes.AutoScale(); lane.PlotControl.Refresh(); });
+				bool ico = (lane == WeWindsLane) || (lane == WeIconsLane);
+				if(!ico) { lane.PlotControl.Menu?.Add("Autoscale", (plot) => { plot.Axes.AutoScale(); lane.PlotControl.Refresh(); }); }
 				lane.PlotControl.Menu?.Add("Reset", (plot) => { DefaultScaleAxes(); });
 			}
 			WeWindsLane.PlotControl.Plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.EmptyTickGenerator();
@@ -255,6 +256,11 @@ namespace SensorClockViewer.Controls
 					SePresLane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Pressure).ToArray(), palette.GetColor(2));
 					SeCo2Lane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Co2).ToArray(), palette.GetColor(3));
 					SeIaqLane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Iaq).ToArray(), palette.GetColor(4));
+					SeTempLane.MoveInspectorToTop();
+					SeHumLane.MoveInspectorToTop();
+					SePresLane.MoveInspectorToTop();
+					SeCo2Lane.MoveInspectorToTop();
+					SeIaqLane.MoveInspectorToTop();
 				}
 			}
 			SensorSelection.Range = selrange;
@@ -286,6 +292,10 @@ namespace SensorClockViewer.Controls
 					WeHumLane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Humidity).ToArray(), palette.GetColor(1));
 					WePresLane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Pressure).ToArray(), palette.GetColor(2));
 					WeCloudsLane.PlotControl.Plot.Add.SignalXY(xs, records.Select(r => r.Clouds).ToArray(), palette.GetColor(3));
+					WeTempLane.MoveInspectorToTop();
+					WeHumLane.MoveInspectorToTop();
+					WePresLane.MoveInspectorToTop();
+					WeCloudsLane.MoveInspectorToTop();
 					// wind vectors
 					WeWindRecord[] windrecords = records.Select(r => new WeWindRecord(0, r.WindSpeed, (float)r.WindDeg)).ToArray();
 					for(int c = xs.Length, i = 0; i < c; ++i) { windrecords[i].position = xs[i].ToOADate(); }
@@ -305,7 +315,7 @@ namespace SensorClockViewer.Controls
 		}
 		private void UpdateRulerPlot()
 		{
-			RulerLane.PlotControl.Plot.Clear<ScottPlot.Plottables.Marker>();
+			RulerLane.PlotControl.Plot.Clear();
 			OverallPlotRange = SensorPlotRange | WeatherPlotRange;
 			PlotRange rngv = OverallPlotRange;
 			if(rngv.IsNull) { var t = DateTime.UtcNow; rngv = new PlotRange(t, t); }

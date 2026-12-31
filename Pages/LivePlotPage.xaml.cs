@@ -12,9 +12,6 @@ namespace SensorClockViewer.Pages
 		public LivePlotPage()
 		{
 			InitializeComponent();
-			SensorEditPanel.DbOperateService = dbOperateService;
-			WeatherEditPanel.DbOperateService = dbOperateService;
-			CreateArchPanel.DbOperateService = dbOperateService;
 			SensorEditPanel.Selection = PlotArrayCtrl.SensorSelection;
 			WeatherEditPanel.Selection = PlotArrayCtrl.WeatherSelection;
 			CreateArchPanel.Selection = PlotArrayCtrl.SensorSelection;

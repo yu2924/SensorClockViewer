@@ -11,6 +11,7 @@ namespace SensorClockViewer.Services
 	public class DbOperateService : IDisposable, INotifyPropertyChanged
 	{
 		public enum TaskResult { Failed, Canceled, Succeeded }
+		// properties
 		[Flags]
 		public enum TaskFlags { Idle = 0, Sensor = 0x01, Weather = 0x02, Archive = 0x04 };
 		public TaskFlags TaskStatus
@@ -23,11 +24,14 @@ namespace SensorClockViewer.Services
 			get;
 			private set { if(field != value) { field = value; FirePropertyChanged(nameof(TaskProgress)); } }
 		} = 0;
+		public string? DbFilePath { get => dbService?.FilePath; }
+		public bool IsValid { get => dbService != null; }
+		public event PropertyChangedEventHandler? PropertyChanged;
 		protected void FirePropertyChanged(string? propname)
 		{
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propname));
 		}
-		public event PropertyChangedEventHandler? PropertyChanged;
+		// datachanges
 		public class DataChangedEventArgs : EventArgs
 		{
 			public TaskFlags TaskChanged { get; set; }
@@ -35,9 +39,12 @@ namespace SensorClockViewer.Services
 		}
 		public delegate void DataChangedEventHandler(object? sender, DataChangedEventArgs e);
 		public event DataChangedEventHandler? DataChanged;
+		protected void FireDataChanged(TaskFlags flags)
+		{
+			DataChanged?.Invoke(this, new DataChangedEventArgs(flags));
+		}
+		// internals
 		private DatabaseService? dbService;
-		public string? DbFilePath { get => dbService?.FilePath; }
-		public bool IsValid { get => dbService != null; }
 		private CancellationTokenSource? taskCts;
 		// live db staff
 		private readonly AppSettings? settings;
@@ -63,7 +70,8 @@ namespace SensorClockViewer.Services
 			dbService = new(dbpath);
 			try { dbService.InitializeDatabase(IsLiveDb); }
 			catch { Debug.Print("ERROR: InitializeDatabase() failed"); dbService.Dispose(); dbService = null; }
-			if(dbService != null) { DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor | TaskFlags.Weather)); }
+			if(dbService != null) { FireDataChanged(TaskFlags.Sensor | TaskFlags.Weather); }
+			FirePropertyChanged(nameof(DbFilePath));
 			return dbService != null;
 		}
 		public void CloseDbFile(bool notify = true)
@@ -72,7 +80,11 @@ namespace SensorClockViewer.Services
 			{
 				dbService.Dispose();
 				dbService = null;
-				if(notify) { DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor | TaskFlags.Weather)); }
+				if(notify)
+				{
+					FireDataChanged(TaskFlags.Sensor | TaskFlags.Weather);
+					FirePropertyChanged(nameof(DbFilePath));
+				}
 			}
 		}
 		public void CancelAsyncTask()
@@ -107,7 +119,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor | TaskFlags.Weather));
+			FireDataChanged(TaskFlags.Sensor | TaskFlags.Weather);
 			return r;
 		}
 		public async Task<TaskResult> FetchSensorAsync(DateTime? from = null, DateTime? to = null)
@@ -134,7 +146,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor));
+			FireDataChanged(TaskFlags.Sensor);
 			return r;
 		}
 		public async Task<TaskResult> FetchWeatherAsync(DateTime? from = null, DateTime? to = null)
@@ -161,7 +173,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Weather));
+			FireDataChanged(TaskFlags.Weather);
 			return r;
 		}
 		// --------------------------------------------------------------------------------
@@ -188,7 +200,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Sensor));
+			FireDataChanged(TaskFlags.Sensor);
 			return r;
 		}
 		public async Task<TaskResult> DeleteWeatherRecordsAsync(DateTime? from = null, DateTime? to = null)
@@ -213,7 +225,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(TaskFlags.Weather));
+			FireDataChanged(TaskFlags.Weather);
 			return r;
 		}
 		// --------------------------------------------------------------------------------
@@ -328,7 +340,7 @@ namespace SensorClockViewer.Services
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
-			DataChanged?.Invoke(this, new DataChangedEventArgs(tf));
+			FireDataChanged(tf);
 			return r;
 		}
 #endif

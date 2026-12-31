@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using ScottPlot;
 using SkiaSharp.Views.Windows;
 using System;
 using System.ComponentModel;
@@ -99,6 +100,7 @@ namespace SensorClockViewer.Controls
 			InspectorCrosshair.MarkerSize = 13;
 			InspectorCrosshair.IsVisible = false;
 			InspectorAnnotation = PlotCtrl.Plot.Add.Annotation("", ScottPlot.Alignment.MiddleCenter);
+			InspectorAnnotation.LabelBackgroundColor = ScottPlot.Colors.White.WithAlpha(0.5);
 			InspectorAnnotation.IsVisible = false;
 			OnIsOpenDidChange();
 			Loaded += (s, e) => ApplyThemeColors();
@@ -108,6 +110,10 @@ namespace SensorClockViewer.Controls
 			PlotCtrl.PointerMoved		+= PlotCtrl_PointerMoved;
 			PlotCtrl.PointerExited		+= PlotCtrl_PointerExited;
 			PlotCtrl.PointerCaptureLost	+= PlotCtrl_PointerCaptureLost;
+		}
+		public void MoveInspectorToTop()
+		{
+			PlotControl.Plot.MoveToTop(InspectorAnnotation);
 		}
 		// --------------------------------------------------------------------------------
 		// dependency property change handlers

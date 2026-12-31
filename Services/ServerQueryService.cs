@@ -12,7 +12,7 @@ namespace SensorClockViewer.Services
 {
 	public class ServerQueryService : IDisposable
 	{
-		private readonly HttpClient httpClient = new HttpClient();
+		private readonly HttpClient httpClient = new();
 		public ServerQueryService()
 		{
 		}

@@ -21,7 +21,7 @@
         <ListView x:Name="FileListView" Grid.Column="0" SelectionMode="Extended"
                   CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource ContentDialogBorderBrush}"
                   Height="200"
-                  ItemsSource="{x:Bind ArchListService.FileItemList}"
+                  ItemsSource="{x:Bind ArchFileListService.FileItemList}"
                   IsDoubleTapEnabled="True"
                   SelectionChanged="FileListView_SelectionChanged"
                   DoubleTapped="FileListView_DoubleTapped">
@@ -46,8 +46,8 @@
                     <Grid ColumnDefinitions="20,*,*" ColumnSpacing="8" Height="24" RightTapped="FileListItem_RightTapped">
                         <Grid.ContextFlyout>
                             <MenuFlyout>
-                                <MenuFlyoutItem Text="OpenFile" Icon="OpenFile" Click="OpenFileListItem_Click" IsEnabled="{Binding IsSelectedOne, ElementName=ThisPage}"/>
-                                <MenuFlyoutItem Text="Delete" Icon="Delete" Click="DeleteFileListItem_Click" IsEnabled="{Binding IsSelectedAny, ElementName=ThisPage}"/>
+                                <MenuFlyoutItem Text="OpenFile" Icon="OpenFile" Click="OpenListItem_Click" IsEnabled="{Binding IsSelectedOne, ElementName=ThisPage}"/>
+                                <MenuFlyoutItem Text="Delete" Icon="Delete" Click="DeleteListItem_Click" IsEnabled="{Binding IsSelectedAny, ElementName=ThisPage}"/>
                             </MenuFlyout>
                         </Grid.ContextFlyout>
                         <FontIcon Grid.Column="0" Glyph="&#xE8A5;"/>
@@ -68,8 +68,9 @@
         </ListView>
         <!-- commands -->
         <StackPanel Grid.Column="2" Spacing="4" Padding="8" CornerRadius="8" Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}">
-            <Button HorizontalAlignment="Stretch" Content="Open" IsEnabled="{x:Bind IsSelectedOne, Mode=OneWay}" Click="OpenFileListItem_Click"/>
-            <Button HorizontalAlignment="Stretch" Content="Delete" IsEnabled="{x:Bind IsSelectedAny, Mode=OneWay}" Click="DeleteFileListItem_Click"/>
+            <Button HorizontalAlignment="Stretch" Content="Close" IsEnabled="{x:Bind IsOpeningItem, Mode=OneWay}" Click="CloseListItem_Click"/>
+            <Button HorizontalAlignment="Stretch" Content="Open" IsEnabled="{x:Bind IsSelectedOne, Mode=OneWay}" Click="OpenListItem_Click"/>
+            <Button HorizontalAlignment="Stretch" Content="Delete" IsEnabled="{x:Bind IsSelectedAny, Mode=OneWay}" Click="DeleteListItem_Click"/>
         </StackPanel>
     </Grid>
 </UserControl>

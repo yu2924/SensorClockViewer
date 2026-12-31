@@ -23,7 +23,7 @@
                     <TextBlock Text="List" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                     <TextBlock Text="Trim" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                 </ListView>
-                <scvpanels:ArchFileListPanel x:Name="ArchFileListPanel" Grid.Column="1" FilCommandLaunched="ArchList_FilCommandLaunched"/>
+                <scvpanels:ArchFileListPanel x:Name="ArchFileListPanel" Grid.Column="1"/>
                 <StackPanel x:Name="ArchDbTrimPanel" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Spacing="4">
                     <scvpanels:ArchDbTrimPanel x:Name="ArchDbSensorTrimPanel" Title="Sensor" PlotType="Sensor" ToneBrush="{ThemeResource SensorBrush}"/>
                     <scvpanels:ArchDbTrimPanel x:Name="ArchDbWeatherTrimPanel" Title="Weather" PlotType="Weather" ToneBrush="{ThemeResource WeatherBrush}"/>

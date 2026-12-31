@@ -54,12 +54,6 @@ namespace SensorClockViewer.Panels
 			get;
 			set;
 		} = PlotTypes.None;
-		private DbOperateService? dbOperateService = null;
-		public DbOperateService? DbOperateService
-		{
-			get => dbOperateService;
-			set => ReplaceDbOpService(value);
-		}
 		private Controls.EditSelection? selection = null;
 		public Controls.EditSelection? Selection
 		{
@@ -67,6 +61,7 @@ namespace SensorClockViewer.Panels
 			set => ReplaceSelection(value);
 		}
 		private enum TargetRange { Selected = 0, Entire, }
+		private readonly DbOperateService dbOperateService = ((App)Application.Current).LiveDbOperateService;
 		// --------------------------------------------------------------------------------
 		public LiveDbEditPanel()
 		{
@@ -82,13 +77,6 @@ namespace SensorClockViewer.Panels
 			TargetRadio.IsEnabled = dbavail && idle;
 			DeleteButton.IsEnabled = dbavail && idle;
 			FetchButton.IsEnabled = dbavail && idle;
-		}
-		private void ReplaceDbOpService(DbOperateService? dos)
-		{
-			dbOperateService?.PropertyChanged -= OnDbOpPropertyChanged;
-			dbOperateService = dos;
-			dbOperateService?.PropertyChanged += OnDbOpPropertyChanged;
-			UpdateEnabledState();
 		}
 		private void ReplaceSelection(Controls.EditSelection? sel)
 		{
@@ -149,8 +137,8 @@ namespace SensorClockViewer.Panels
 		private void ReflectSelectionFromTextBoxes()
 		{
 			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
-			DateTime locdtf; bool rf = DateTime.TryParse(SelFromTextBox.Text, out locdtf);
-			DateTime locdtt; bool rt = DateTime.TryParse(SelToTextBox.Text, out locdtt);
+			bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
+			bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 			if(rf && rt) { selection.Range = new Controls.EditSelection.DateTimeRange(locdtf.ToUniversalTime(), locdtt.ToUniversalTime()); }
 		}
 		// --------------------------------------------------------------------------------

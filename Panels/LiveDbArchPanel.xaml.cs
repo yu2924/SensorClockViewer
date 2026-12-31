@@ -24,18 +24,13 @@ namespace SensorClockViewer.Panels
 			get { return (bool)GetValue(OtherTaskBusyProperty); }
 			set { SetValue(OtherTaskBusyProperty, value); }
 		}
-		private DbOperateService? dbOperateService = null;
-		public DbOperateService? DbOperateService
-		{
-			get => dbOperateService;
-			set => ReplaceDbOpService(value);
-		}
 		private Controls.EditSelection? selection = null;
 		public Controls.EditSelection? Selection
 		{
 			get => selection;
 			set => ReplaceSelection(value);
 		}
+		private readonly DbOperateService dbOperateService = ((App)Application.Current).LiveDbOperateService;
 		// --------------------------------------------------------------------------------
 		public LiveDbArchPanel()
 		{
@@ -52,18 +47,7 @@ namespace SensorClockViewer.Panels
 			SelToTextBox.IsEnabled = dbavail && userange;
 			RemoveRangeCheck.IsEnabled = dbavail;
 			CreateButton.IsEnabled = dbavail && idle;
-		}
-		private void ReplaceDbOpService(DbOperateService? dcs)
-		{
-			dbOperateService?.DataChanged -= OnDbOpDataChanged;
-			dbOperateService?.PropertyChanged -= OnDbOpPropertyChanged;
-			dbOperateService = dcs;
-			dbOperateService?.PropertyChanged += OnDbOpPropertyChanged;
-			dbOperateService?.DataChanged += OnDbOpDataChanged;
-			UpdateEnabledState();
-			ReflectArchiveRangeToTextBoxes();
-		}
-		private void ReplaceSelection(Controls.EditSelection? sel)
+		}		private void ReplaceSelection(Controls.EditSelection? sel)
 		{
 			selection?.PropertyChanged -= OnSelectionPropertyChanged;
 			selection = sel;
@@ -103,8 +87,8 @@ namespace SensorClockViewer.Panels
 		private void ReflectSelectionFromTextBoxes()
 		{
 			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
-			DateTime locdtf; bool rf = DateTime.TryParse(SelFromTextBox.Text, out locdtf);
-			DateTime locdtt; bool rt = DateTime.TryParse(SelToTextBox.Text, out locdtt);
+			bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
+			bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 			if(rf && rt) { selection.Range = new Controls.EditSelection.DateTimeRange(locdtf.ToUniversalTime(), locdtt.ToUniversalTime()); }
 		}
 		private void ReflectArchiveRangeToTextBoxes()
@@ -124,7 +108,7 @@ namespace SensorClockViewer.Panels
 		{
 			ReflectSelectionFromTextBoxes();
 		}
-		private Tuple<DateTime, DateTime> CombineDateTimeRange(Tuple<DateTime, DateTime>? a, Tuple<DateTime, DateTime>? b)
+		private static Tuple<DateTime, DateTime> CombineDateTimeRange(Tuple<DateTime, DateTime>? a, Tuple<DateTime, DateTime>? b)
 		{
 			if(a == null) { return (b != null) ? b : new(DateTime.MinValue, DateTime.MinValue); }
 			if(b == null) { return (a != null) ? a : new(DateTime.MinValue, DateTime.MinValue); }
@@ -150,8 +134,8 @@ namespace SensorClockViewer.Panels
 			DateTime dtt = rng.Item2;
 			if(opttrim)
 			{
-				DateTime locdtf; bool rf = DateTime.TryParse(SelFromTextBox.Text, out locdtf);
-				DateTime locdtt; bool rt = DateTime.TryParse(SelToTextBox.Text, out locdtt);
+				bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
+				bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 				if(!rf || !rt) { await MessageBoxes.ShowAsync(this, "Error", "Invalid datetime format."); return; }
 				dtf = locdtf.ToUniversalTime();
 				dtt = locdtt.ToUniversalTime();

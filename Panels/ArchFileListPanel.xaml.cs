@@ -2,10 +2,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
+using SensorClockViewer.Services;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
-using SensorClockViewer.Services;
+using System.Text;
 
 namespace SensorClockViewer.Panels
 {
@@ -13,6 +15,12 @@ namespace SensorClockViewer.Panels
 	{
 		// --------------------------------------------------------------------------------
 		// properties
+		public static readonly DependencyProperty IsOpeningItemProperty = DependencyProperty.Register("IsOpeningItem", typeof(bool), typeof(ArchFileListPanel), new PropertyMetadata(false));
+		public bool IsOpeningItem
+		{
+			get { return (bool)GetValue(IsOpeningItemProperty); }
+			set { SetValue(IsOpeningItemProperty, value); }
+		}
 		public static readonly DependencyProperty IsSelectedOneProperty = DependencyProperty.Register("IsSelectedOne", typeof(bool), typeof(ArchFileListPanel), new PropertyMetadata(false));
 		public bool IsSelectedOne
 		{
@@ -37,33 +45,39 @@ namespace SensorClockViewer.Panels
 			get { return (string)GetValue(TimestampSortIconProperty); }
 			set { SetValue(TimestampSortIconProperty, value); }
 		}
-		public enum FileCommand { Invalid, Open, Delete, }
-		public class FileCommandEventArgs : EventArgs
-		{
-			public FileCommand Command { get; }
-			public string[] Items { get; }
-			public FileCommandEventArgs(FileCommand cmd, string[] sl) { Command = cmd; Items = sl; }
-		}
-		public delegate void FileCommandEventHandler(object sender, FileCommandEventArgs e);
-		public event FileCommandEventHandler? FilCommandLaunched;
-		public FileListService ArchListService { get; } = ((App)Microsoft.UI.Xaml.Application.Current).ArchFileListService;
+		public FileListService ArchFileListService { get; } = ((App)Application.Current).ArchFileListService;
+		private readonly FileListService fileListService = ((App)Application.Current).ArchFileListService;
+		private readonly DbOperateService dbOperateService = ((App)Application.Current).ArchDbOperateService;
 		// --------------------------------------------------------------------------------
 		public ArchFileListPanel()
 		{
 			InitializeComponent();
 			UpdateListviewHeaderVisual();
+			UpdateIsOpeningItem();
+			dbOperateService.PropertyChanged += (s, e) =>
+			{
+				if((e.PropertyName == null) || (e.PropertyName == nameof(DbOperateService.DbFilePath)))
+				{
+					UpdateIsOpeningItem();
+				}
+			};
+		}
+		private void UpdateIsOpeningItem()
+		{
+			var app = (App)App.Current;
+			IsOpeningItem = dbOperateService.DbFilePath != null;
 		}
 		// --------------------------------------------------------------------------------
 		// ui event handlers, listview header
 		private void UpdateListviewHeaderVisual()
 		{
-			string glyph = ArchListService.SortOrder switch
+			string glyph = fileListService.SortOrder switch
 			{
 				FileItem.SortDirection.Ascend => "\xe70e", // ChevronUp,
 				FileItem.SortDirection.Descend => "\xe70d", // ChevronDown
 				_ => string.Empty,
 			};
-			switch(ArchListService.SortBy)
+			switch(fileListService.SortBy)
 			{
 				case FileItem.SortCriteria.FileName:
 					FilenameSortIcon = glyph;
@@ -78,19 +92,19 @@ namespace SensorClockViewer.Panels
 		private void LvHdrFilename_PointerPressed(object sender, PointerRoutedEventArgs e)
 		{
 			if(e.GetCurrentPoint(this).Properties.IsRightButtonPressed) { return; }
-			bool desc = ArchListService.SortOrder == FileItem.SortDirection.Descend;
-			desc = (ArchListService.SortBy != FileItem.SortCriteria.FileName) ? false : !desc;
-			ArchListService.SortBy = FileItem.SortCriteria.FileName;
-			ArchListService.SortOrder = desc ? FileItem.SortDirection.Descend : FileItem.SortDirection.Ascend;
+			bool desc = fileListService.SortOrder == FileItem.SortDirection.Descend;
+			desc = (fileListService.SortBy != FileItem.SortCriteria.FileName) ? false : !desc;
+			fileListService.SortBy = FileItem.SortCriteria.FileName;
+			fileListService.SortOrder = desc ? FileItem.SortDirection.Descend : FileItem.SortDirection.Ascend;
 			UpdateListviewHeaderVisual();
 		}
 		private void LvHdrTimestamp_PointerPressed(object sender, PointerRoutedEventArgs e)
 		{
 			if(e.GetCurrentPoint(this).Properties.IsRightButtonPressed) { return; }
-			bool desc = ArchListService.SortOrder == FileItem.SortDirection.Descend;
-			desc = (ArchListService.SortBy != FileItem.SortCriteria.Timestamp) ? false : !desc;
-			ArchListService.SortBy = FileItem.SortCriteria.Timestamp;
-			ArchListService.SortOrder = desc ? FileItem.SortDirection.Descend : FileItem.SortDirection.Ascend;
+			bool desc = fileListService.SortOrder == FileItem.SortDirection.Descend;
+			desc = (fileListService.SortBy != FileItem.SortCriteria.Timestamp) ? false : !desc;
+			fileListService.SortBy = FileItem.SortCriteria.Timestamp;
+			fileListService.SortOrder = desc ? FileItem.SortDirection.Descend : FileItem.SortDirection.Ascend;
 			UpdateListviewHeaderVisual();
 		}
 		// --------------------------------------------------------------------------------
@@ -108,26 +122,54 @@ namespace SensorClockViewer.Panels
 			IsSelectedOne = sel.Count == 1;
 			IsSelectedAny = 0 < sel.Count;
 		}
+		private void CloseItem()
+		{
+			Debug.Print("CloseItem");
+			dbOperateService.CloseDbFile();
+		}
+		private void OpenItem(string path)
+		{
+			Debug.Print("OpenItem file={0}", path);
+			dbOperateService.OpenDbFile(path);
+		}
+		private async void DeleteItems(string[] paths)
+		{
+			StringBuilder fnlist = new();
+			for(int c = Math.Min(3, paths.Length), i = 0; i < c; ++i)
+			{
+				if(0 < i) { fnlist.Append('\n'); }
+				fnlist.Append(System.IO.Path.GetFileName(paths[i]));
+			}
+			if(3 < paths.Length) { fnlist.Append("..."); }
+			var rconf = await MessageBoxes.ShowConfirmAsync(this, "Confirm", string.Format("Are you sure to delete the selected {0} file(s)?\n\n{1}", paths.Length, fnlist), "Delete");
+			if(rconf != ContentDialogResult.Primary) { return; }
+			if(paths.Contains(dbOperateService.DbFilePath)) { dbOperateService.CloseDbFile(); }
+			Debug.Print("DeleteItems numfiles={0}", paths.Length);
+			bool r = true;
+			try { foreach(var path in paths) { Debug.Print("deleting... \"{0}\"", path); System.IO.File.Delete(path); } }
+			catch(Exception e) { r = false; Debug.Print("File.Delete() failed, {0}", e); }
+			if(!r) { await MessageBoxes.ShowAsync(this, "Error", "Some error occured."); }
+		}
 		private async void FileListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
 		{
 			if(FileListView.SelectedItems.Count != 1) { return; }
-			int ii = FileListView.SelectedIndex;
-			if(FileListView.SelectedItem is FileItem fi)
-			{
-				FilCommandLaunched?.Invoke(this, new FileCommandEventArgs(FileCommand.Open, new string[] { fi.Path }));
-			}
+			if(FileListView.SelectedItem is FileItem fi) { OpenItem(fi.Path); }
 		}
-		private async void OpenFileListItem_Click(object sender, RoutedEventArgs e)
+		private void CloseListItem_Click(object sender, RoutedEventArgs e)
+		{
+			CloseItem();
+		}
+		private async void OpenListItem_Click(object sender, RoutedEventArgs e)
 		{
 			var targets = FileListView.SelectedItems.Select(item => ((FileItem)item).Path).ToArray();
 			if((targets == null) || (targets.Length != 1)) { return; }
-			FilCommandLaunched?.Invoke(this, new FileCommandEventArgs(FileCommand.Open, targets));
+			OpenItem(targets.First());
 		}
-		private async void DeleteFileListItem_Click(object sender, RoutedEventArgs e)
+		private async void DeleteListItem_Click(object sender, RoutedEventArgs e)
 		{
 			var targets = FileListView.SelectedItems.Select(item => ((FileItem)item).Path).ToArray();
 			if((targets == null) || (targets.Length <= 0)) { return; }
-			FilCommandLaunched?.Invoke(this, new FileCommandEventArgs(FileCommand.Delete, targets));
+			DeleteItems(targets);
 		}
 	}
 	// --------------------------------------------------------------------------------
