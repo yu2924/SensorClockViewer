@@ -90,7 +90,7 @@
       <PackagePath>\</PackagePath>
     </None>
   </ItemGroup>
-  <!-- Custom Metadata (embedding by yu2924) -->
+  <!-- Custom Metadata (embedding manually) -->
   <ItemGroup>
     <AssemblyMetadata Include="ProjectUrl" Value="https://github.com/yu2924/SensorClockViewer" />
   </ItemGroup>
