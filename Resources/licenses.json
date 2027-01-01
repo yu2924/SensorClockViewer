@@ -1,0 +1,34 @@
+[
+	{
+		"Title":"Dapper",
+		"Version":"2.1.86",
+		"Author":"Sam Saffron,Marc Gravell,Nick Craver",
+		"LicenseType":"Apache-2.0",
+		"LicenseUrl":"https://licenses.nuget.org/Apache-2.0",
+		"ProjectUrl":"https://dapperlib.dev/"
+	},
+	{
+		"Title": "Microsoft.Data.Sqlite",
+		"Version": "10.0.12",
+		"Author": "Microsoft",
+		"LicenseType": "MIT",
+		"LicenseUrl": "https://licenses.nuget.org/MIT",
+		"ProjectUrl": "https://docs.microsoft.com/dotnet/standard/data/sqlite/"
+	},
+	{
+		"Title": "Microsoft.WindowsAppSDK",
+		"Version": "2.4.0",
+		"Author": "Microsoft",
+		"LicenseType": "Microsoft.WindowsAppSDK",
+		"LicenseUrl": "https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.4.0/license",
+		"ProjectUrl": "https://github.com/microsoft/windowsappsdk"
+	},
+	{
+		"Title": "ScottPlot.WinUI",
+		"Version": "5.1.59",
+		"Author": "Scott Harden",
+		"LicenseType": "MIT",
+		"LicenseUrl": "https://licenses.nuget.org/MIT",
+		"ProjectUrl": "https://scottplot.net/"
+	}
+]

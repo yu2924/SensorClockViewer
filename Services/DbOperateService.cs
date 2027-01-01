@@ -25,7 +25,6 @@ namespace SensorClockViewer.Services
 			private set { if(field != value) { field = value; FirePropertyChanged(nameof(TaskProgress)); } }
 		} = 0;
 		public string? DbFilePath { get => dbService?.FilePath; }
-		public bool IsValid { get => dbService != null; }
 		public event PropertyChangedEventHandler? PropertyChanged;
 		protected void FirePropertyChanged(string? propname)
 		{

@@ -2,19 +2,29 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace SensorClockViewer.Pages
 {
 	public sealed partial class SettingsPage : Page
 	{
 		public AppSettings Settings { get => ((App)Application.Current).Settings; }
-		public string AppName { get; } = AppInfo.AppName;
-		public string AppVersion { get; } = AppInfo.AppVersion;
-		public string CompanyName { get; } = AppInfo.CompanyName;
-		public string Copyright { get; } = AppInfo.Copyright;
+		public LicenseItem AppVersion { get; } = new LicenseItem
+		{
+			Title = AppInfo.AppName,
+			Version = AppInfo.AppVersion,
+			Author = AppInfo.CompanyName,
+			LicenseType = AppInfo.Copyright,
+			ProjectUrl = Properties.Resources.projecturl,
+		};
 		public SettingsPage()
 		{
 			InitializeComponent();
+			if(Properties.Resources.ResourceManager.GetObject("licenses") is string json)
+			{
+				var items = JsonSerializer.Deserialize<LicenseItem[]>(json);
+				LicenseListView.ItemsSource = items;
+			}
 		}
 		private async void DataFolderButton_Click(object sender, RoutedEventArgs e)
 		{
@@ -22,7 +32,7 @@ namespace SensorClockViewer.Pages
 			if(app.MainWindow == null) { Debug.Print("ERROR: MainWindow is null"); return; }
 			var picker = new Microsoft.Windows.Storage.Pickers.FolderPicker(app.MainWindow.AppWindow.Id)
 			{
-				Title = $"DataFolder - {AppName}",
+				Title = $"DataFolder - {AppInfo.AppName}",
 				SuggestedFolder = Settings.DataFolder,
 				CommitButtonText = "Change",
 			};
@@ -38,5 +48,14 @@ namespace SensorClockViewer.Pages
 				Settings.DataFolder = rdlg.Path;
 			}
 		}
+	}
+	public class LicenseItem
+	{
+		public string Title { get; set; } = "";
+		public string Version { get; set; } = "";
+		public string Author { get; set; } = "";
+		public string LicenseType { get; set; } = "";
+		public string LicenseUrl { get; set; } = "";
+		public string ProjectUrl { get; set; } = "";
 	}
 }

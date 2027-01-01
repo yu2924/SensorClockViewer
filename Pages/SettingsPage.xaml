@@ -3,11 +3,13 @@
     x:Class="SensorClockViewer.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SensorClockViewer.Pages"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
     <ScrollViewer>
         <StackPanel Orientation="Vertical" VerticalAlignment="Top" Margin="16" Spacing="4">
+            <!-- settings -->
             <Expander IsExpanded="True" ExpandDirection="Down" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <Expander.Header>
                     <TextBlock Text="Settings" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
@@ -38,70 +40,49 @@
                     </Grid>
                 </Grid>
             </Expander>
+            <!-- app version -->
             <Expander IsExpanded="True" ExpandDirection="Down" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <Expander.Header>
                     <TextBlock Text="About this application" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                 </Expander.Header>
-                <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="8" ColumnSpacing="8" RowSpacing="4">
-                    <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="{x:Bind AppName}" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="8" ColumnSpacing="8" RowSpacing="4">
+                    <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="{x:Bind AppVersion.Title}" Style="{ThemeResource SubtitleTextBlockStyle}"/>
                     <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                    <TextBlock Grid.Column="1" Grid.Row="1" Text="{x:Bind AppVersion}"/>
+                    <TextBlock Grid.Column="1" Grid.Row="1" Text="{x:Bind AppVersion.Version}"/>
                     <TextBlock Grid.Column="0" Grid.Row="2" Text="Developer"/>
-                    <TextBlock Grid.Column="1" Grid.Row="2" Text="{x:Bind CompanyName}"/>
+                    <TextBlock Grid.Column="1" Grid.Row="2" Text="{x:Bind AppVersion.Author}"/>
                     <TextBlock Grid.Column="0" Grid.Row="3" Text="Copyright"/>
-                    <TextBlock Grid.Column="1" Grid.Row="3" Text="{x:Bind Copyright}"/>
+                    <TextBlock Grid.Column="1" Grid.Row="3" Text="{x:Bind AppVersion.LicenseType}"/>
+                    <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
+                    <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="{x:Bind AppVersion.ProjectUrl}"><Run Text="{x:Bind AppVersion.ProjectUrl}"/></Hyperlink></Span></TextBlock>
                 </Grid>
             </Expander>
+            <!-- third party software license notices -->
             <Expander IsExpanded="True" ExpandDirection="Down" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <Expander.Header>
                     <TextBlock Text="Third Party Software License Notices" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                 </Expander.Header>
                 <StackPanel Orientation="Vertical" Margin="8" Spacing="8">
                     <TextBlock Text="This software includes the following licensed components:"/>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Dapper" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                        <TextBlock Grid.Column="1" Grid.Row="1" Text="2.1.86"/>
-                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
-                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Sam Saffron,Marc Gravell,Nick Craver"/>
-                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
-                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/Apache-2.0">Apache-2.0</Hyperlink></Span></TextBlock>
-                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
-                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://dapperlib.dev/">https://dapperlib.dev/</Hyperlink></Span></TextBlock>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Microsoft.Data.Sqlite" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                        <TextBlock Grid.Column="1" Grid.Row="1" Text="10.0.12"/>
-                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
-                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Microsoft"/>
-                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
-                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/MIT">MIT</Hyperlink></Span></TextBlock>
-                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
-                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://docs.microsoft.com/dotnet/standard/data/sqlite/">https://docs.microsoft.com/dotnet/standard/data/sqlite/</Hyperlink></Span></TextBlock>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="Microsoft.WindowsAppSDK" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                        <TextBlock Grid.Column="1" Grid.Row="1" Text="2.4.0"/>
-                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
-                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Microsoft"/>
-                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
-                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.4.0/license">Microsoft.WindowsAppSDK</Hyperlink></Span></TextBlock>
-                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
-                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://github.com/microsoft/windowsappsdk">https://github.com/microsoft/windowsappsdk</Hyperlink></Span></TextBlock>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="ScottPlot.WinUI" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
-                        <TextBlock Grid.Column="1" Grid.Row="1" Text="5.1.59"/>
-                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
-                        <TextBlock Grid.Column="1" Grid.Row="2" Text="Scott Harden"/>
-                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
-                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="https://licenses.nuget.org/MIT">MIT</Hyperlink></Span></TextBlock>
-                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
-                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="https://scottplot.net/">https://scottplot.net/</Hyperlink></Span></TextBlock>
-                    </Grid>
+                    <ItemsView x:Name="LicenseListView">
+                        <ItemsView.ItemTemplate>
+                            <DataTemplate x:DataType="local:LicenseItem">
+                                <ItemContainer HorizontalAlignment="Left" Margin="0,0,0,16" AutomationProperties.Name="{x:Bind Title}">
+                                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Text="{x:Bind Title}" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                                        <TextBlock Grid.Column="0" Grid.Row="1" Text="Version"/>
+                                        <TextBlock Grid.Column="1" Grid.Row="1" Text="{x:Bind Version}"/>
+                                        <TextBlock Grid.Column="0" Grid.Row="2" Text="Author"/>
+                                        <TextBlock Grid.Column="1" Grid.Row="2" Text="{x:Bind Author}"/>
+                                        <TextBlock Grid.Column="0" Grid.Row="3" Text="License"/>
+                                        <TextBlock Grid.Column="1" Grid.Row="3"><Span xml:space="preserve"><Hyperlink NavigateUri="{x:Bind LicenseUrl}"><Run Text="{x:Bind LicenseType}"/></Hyperlink></Span></TextBlock>
+                                        <TextBlock Grid.Column="0" Grid.Row="4" Text="Project URL"/>
+                                        <TextBlock Grid.Column="1" Grid.Row="4"><Span xml:space="preserve"><Hyperlink NavigateUri="{x:Bind ProjectUrl}"><Run Text="{x:Bind ProjectUrl}"/></Hyperlink></Span></TextBlock>
+                                    </Grid>
+                                </ItemContainer>
+                            </DataTemplate>
+                        </ItemsView.ItemTemplate>
+                    </ItemsView>
                 </StackPanel>
             </Expander>
         </StackPanel>

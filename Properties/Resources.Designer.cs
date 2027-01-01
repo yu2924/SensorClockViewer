@@ -249,5 +249,41 @@ namespace SensorClockViewer.Properties {
                 return ((byte[])(obj));
             }
         }
+        
+        /// <summary>
+        ///   [
+        ///	{
+        ///		&quot;Title&quot;:&quot;Dapper&quot;,
+        ///		&quot;Version&quot;:&quot;2.1.86&quot;,
+        ///		&quot;Author&quot;:&quot;Sam Saffron,Marc Gravell,Nick Craver&quot;,
+        ///		&quot;LicenseType&quot;:&quot;Apache-2.0&quot;,
+        ///		&quot;LicenseUrl&quot;:&quot;https://licenses.nuget.org/Apache-2.0&quot;,
+        ///		&quot;ProjectUrl&quot;:&quot;https://dapperlib.dev/&quot;
+        ///	},
+        ///	{
+        ///		&quot;Title&quot;: &quot;Microsoft.Data.Sqlite&quot;,
+        ///		&quot;Version&quot;: &quot;10.0.12&quot;,
+        ///		&quot;Author&quot;: &quot;Microsoft&quot;,
+        ///		&quot;LicenseType&quot;: &quot;MIT&quot;,
+        ///		&quot;LicenseUrl&quot;: &quot;https://licenses.nuget.org/MIT&quot;,
+        ///		&quot;ProjectUrl&quot;: &quot;https://docs.microsoft.com/dotnet/standard/data/sqlite/&quot;
+        ///	},
+        ///	{
+        ///		&quot;Title&quot;: &quot;Microsoft.W [残りの文字列は切り詰められました]&quot;; に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        internal static string licenses {
+            get {
+                return ResourceManager.GetString("licenses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   https://github.com/yu2924/SensorClockViewer に類似しているローカライズされた文字列を検索します。
+        /// </summary>
+        internal static string projecturl {
+            get {
+                return ResourceManager.GetString("projecturl", resourceCulture);
+            }
+        }
     }
 }
