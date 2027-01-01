@@ -24,7 +24,8 @@ namespace SensorClockViewer
 		public static string AppVersion { get; } = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "unknown";
 		public static string CompanyName { get; } = typeof(App).Assembly.GetCustomAttributes<AssemblyCompanyAttribute>().First()?.Company ?? "unknown";
 		public static string Copyright { get; } = typeof(App).Assembly.GetCustomAttributes<AssemblyCopyrightAttribute>().First()?.Copyright ?? "unknown";
-		public static string RepositoryUrl { get; } = typeof(App).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Where(meta => meta.Key == "RepositoryUrl").First()?.Value ?? "unknown";
+		// note: to embed custom metadata, add <ItemGroup><AssemblyMetadata>... manually to the csproj file
+		public static string RepositoryUrl { get; } = typeof(App).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(a => a.Key == "ProjectUrl")?.Value ?? "unknown";
 		//public static string UserDataDirectory { get; } = IsAppPackaged()
 		//	? Windows.Storage.ApplicationData.Current.LocalFolder.Path
 		//	: System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), CompanyName, AppName);
