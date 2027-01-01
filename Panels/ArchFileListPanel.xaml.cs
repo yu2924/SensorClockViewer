@@ -124,12 +124,10 @@ namespace SensorClockViewer.Panels
 		}
 		private void CloseItem()
 		{
-			Debug.Print("CloseItem");
 			dbOperateService.CloseDbFile();
 		}
 		private void OpenItem(string path)
 		{
-			Debug.Print("OpenItem file={0}", path);
 			dbOperateService.OpenDbFile(path);
 		}
 		private async void DeleteItems(string[] paths)
@@ -144,10 +142,10 @@ namespace SensorClockViewer.Panels
 			var rconf = await MessageBoxes.ShowConfirmAsync(this, "Confirm", string.Format("Are you sure to delete the selected {0} file(s)?\n\n{1}", paths.Length, fnlist), "Delete");
 			if(rconf != ContentDialogResult.Primary) { return; }
 			if(paths.Contains(dbOperateService.DbFilePath)) { dbOperateService.CloseDbFile(); }
-			Debug.Print("DeleteItems numfiles={0}", paths.Length);
+			Debug.Print("[ArchFileListPanel] DeleteItems numfiles={0}", paths.Length);
 			bool r = true;
-			try { foreach(var path in paths) { Debug.Print("deleting... \"{0}\"", path); System.IO.File.Delete(path); } }
-			catch(Exception e) { r = false; Debug.Print("File.Delete() failed, {0}", e); }
+			try { foreach(var path in paths) { Debug.Print("[ArchFileListPanel] deleting... \"{0}\"", path); System.IO.File.Delete(path); } }
+			catch(Exception e) { r = false; Debug.Print("[ArchFileListPanel] File.Delete() failed, {0}", e); }
 			if(!r) { await MessageBoxes.ShowAsync(this, "Error", "Some error occured."); }
 		}
 		private async void FileListView_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

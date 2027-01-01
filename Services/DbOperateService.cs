@@ -68,7 +68,7 @@ namespace SensorClockViewer.Services
 			CloseDbFile(false);
 			dbService = new(dbpath);
 			try { dbService.InitializeDatabase(IsLiveDb); }
-			catch { Debug.Print("ERROR: InitializeDatabase() failed"); dbService.Dispose(); dbService = null; }
+			catch { Debug.Print("[DbOperateService] InitializeDatabase() failed"); dbService.Dispose(); dbService = null; }
 			if(dbService != null) { FireDataChanged(TaskFlags.Sensor | TaskFlags.Weather); }
 			FirePropertyChanged(nameof(DbFilePath));
 			return dbService != null;
@@ -94,7 +94,7 @@ namespace SensorClockViewer.Services
 		// fetch & store
 		public async Task<TaskResult> FetchAllAsync()
 		{
-			if(!IsLiveDb) { Debug.Print("WARNING: FetchAllAsync() invalid call context"); return TaskResult.Failed; }
+			if(!IsLiveDb) { Debug.Print("[DbOperateService] FetchAllAsync() invalid call context"); return TaskResult.Failed; }
 			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Sensor | TaskFlags.Weather;
@@ -114,7 +114,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: FetchAllAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] FetchAllAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -123,7 +123,7 @@ namespace SensorClockViewer.Services
 		}
 		public async Task<TaskResult> FetchSensorAsync(DateTime? from = null, DateTime? to = null)
 		{
-			if(!IsLiveDb) { Debug.Print("WARNING: FetchSensorAsync() invalid call context"); return TaskResult.Failed; }
+			if(!IsLiveDb) { Debug.Print("[DbOperateService] FetchSensorAsync() invalid call context"); return TaskResult.Failed; }
 			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Sensor;
@@ -141,7 +141,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: FetchSensorAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] FetchSensorAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -150,7 +150,7 @@ namespace SensorClockViewer.Services
 		}
 		public async Task<TaskResult> FetchWeatherAsync(DateTime? from = null, DateTime? to = null)
 		{
-			if(!IsLiveDb) { Debug.Print("WARNING: FetchWeatherAsync() invalid call context"); return TaskResult.Failed; }
+			if(!IsLiveDb) { Debug.Print("[DbOperateService] FetchWeatherAsync() invalid call context"); return TaskResult.Failed; }
 			if((dbService == null) || (serverQueryService == null) || (settings == null)) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = TaskFlags.Weather;
@@ -168,7 +168,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: FetchWeatherAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] FetchWeatherAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -195,7 +195,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: DeleteSensorRecordsAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] DeleteSensorRecordsAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -220,7 +220,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: DeleteWeatherRecordsAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] DeleteWeatherRecordsAsync() failed"); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -252,7 +252,7 @@ namespace SensorClockViewer.Services
 					r = TaskResult.Succeeded;
 				}
 				catch(OperationCanceledException) { r = TaskResult.Canceled; }
-				catch { Debug.Print("ERROR: CreateArchiveAsync() failed"); }
+				catch { Debug.Print("[DbOperateService] CreateArchiveAsync() failed"); }
 				try
 				{
 					if(r == TaskResult.Succeeded)
@@ -265,7 +265,7 @@ namespace SensorClockViewer.Services
 						if(System.IO.File.Exists(tmppath)) { System.IO.File.Delete(tmppath); }
 					}
 				}
-				catch(Exception e) { r = TaskResult.Failed; Debug.Print("ERROR: file operation failed, {0}", e.Message); }
+				catch(Exception e) { r = TaskResult.Failed; Debug.Print("[DbOperateService] file operation failed, {0}", e.Message); }
 			}
 			taskCts = null;
 			TaskStatus = TaskFlags.Idle;
@@ -332,7 +332,7 @@ namespace SensorClockViewer.Services
 				var ct = taskCts.Token;
 				for(int i = 1; i <= 10; ++i)
 				{
-					try { await Task.Delay(TimeSpan.FromSeconds(1), ct); TaskProgress = i * 0.1; Debug.Print("DebugDummyTask count={0}", i); }
+					try { await Task.Delay(TimeSpan.FromSeconds(1), ct); TaskProgress = i * 0.1; Debug.Print("[DbOperateService] DebugDummyTask count={0}", i); }
 					catch(OperationCanceledException) { r = TaskResult.Canceled; break; }
 				}
 				if(r != TaskResult.Canceled) { r = TaskResult.Succeeded; }

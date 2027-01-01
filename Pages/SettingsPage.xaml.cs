@@ -15,7 +15,7 @@ namespace SensorClockViewer.Pages
 			Version = AppInfo.AppVersion,
 			Author = AppInfo.CompanyName,
 			LicenseType = AppInfo.Copyright,
-			ProjectUrl = Properties.Resources.projecturl,
+			ProjectUrl = AppInfo.RepositoryUrl,
 		};
 		public SettingsPage()
 		{
@@ -23,13 +23,13 @@ namespace SensorClockViewer.Pages
 			if(Properties.Resources.ResourceManager.GetObject("licenses") is string json)
 			{
 				var items = JsonSerializer.Deserialize<LicenseItem[]>(json);
-				LicenseListView.ItemsSource = items;
+				if(items != null) { LicenseListView.ItemsSource = items; }
 			}
 		}
 		private async void DataFolderButton_Click(object sender, RoutedEventArgs e)
 		{
 			var app = (App)App.Current;
-			if(app.MainWindow == null) { Debug.Print("ERROR: MainWindow is null"); return; }
+			if(app.MainWindow == null) { Debug.Print("[SettingsPage] MainWindow is null"); return; }
 			var picker = new Microsoft.Windows.Storage.Pickers.FolderPicker(app.MainWindow.AppWindow.Id)
 			{
 				Title = $"DataFolder - {AppInfo.AppName}",

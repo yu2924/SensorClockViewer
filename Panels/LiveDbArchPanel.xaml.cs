@@ -80,20 +80,20 @@ namespace SensorClockViewer.Panels
 		}
 		private void ReflectSelectionToTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[LiveDbArchPanel] selection is null"); return; }
 			SelFromTextBox.Text = selection.Range.From.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 			SelToTextBox.Text = selection.Range.To.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 		}
 		private void ReflectSelectionFromTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[LiveDbArchPanel] selection is null"); return; }
 			bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
 			bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 			if(rf && rt) { selection.Range = new Controls.EditSelection.DateTimeRange(locdtf.ToUniversalTime(), locdtt.ToUniversalTime()); }
 		}
 		private void ReflectArchiveRangeToTextBoxes()
 		{
-			if(dbOperateService == null) { Debug.Print("ERROR: dbOperateService is null"); return; }
+			if(dbOperateService == null) { Debug.Print("[LiveDbArchPanel] dbOperateService is null"); return; }
 			var rng = CombineDateTimeRange(dbOperateService.GetSensorRange(), dbOperateService.GetWeatherRange());
 			SelFromTextBox.Text = rng.Item1.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 			SelToTextBox.Text = rng.Item2.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
@@ -124,9 +124,9 @@ namespace SensorClockViewer.Panels
 		}
 		private async void ArchiveCreate_Click(object sender, RoutedEventArgs e)
 		{
-			if(dbOperateService == null) { Debug.Print("ERROR: dbOperateService is null"); return; }
+			if(dbOperateService == null) { Debug.Print("[LiveDbArchPanel] dbOperateService is null"); return; }
 			var app = (App)App.Current;
-			if(app.MainWindow == null) { Debug.Print("ERROR: MainWindow is null"); return; }
+			if(app.MainWindow == null) { Debug.Print("[LiveDbArchPanel] MainWindow is null"); return; }
 			bool opttrim = UseRangeCheck.IsChecked == true;
 			bool optremove = RemoveRangeCheck.IsChecked == true;
 			var rng = CombineDateTimeRange(dbOperateService.GetSensorRange(), dbOperateService.GetWeatherRange());

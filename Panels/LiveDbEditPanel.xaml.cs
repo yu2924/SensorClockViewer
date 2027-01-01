@@ -130,13 +130,13 @@ namespace SensorClockViewer.Panels
 		}
 		private void ReflectSelectionToTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[LiveDbEditPanel] selection is null"); return; }
 			SelFromTextBox.Text = selection.Range.From.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 			SelToTextBox.Text = selection.Range.To.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 		}
 		private void ReflectSelectionFromTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[LiveDbEditPanel] selection is null"); return; }
 			bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
 			bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 			if(rf && rt) { selection.Range = new Controls.EditSelection.DateTimeRange(locdtf.ToUniversalTime(), locdtt.ToUniversalTime()); }
@@ -157,7 +157,7 @@ namespace SensorClockViewer.Panels
 		}
 		private async void Fetch_Click(object sender, RoutedEventArgs e)
 		{
-			if(dbOperateService == null) { Debug.Print("ERROR: dbOperateService is null"); return; }
+			if(dbOperateService == null) { Debug.Print("[LiveDbEditPanel] dbOperateService is null"); return; }
 			bool selonly = TargetRadio.SelectedIndex == (int)TargetRange.Selected;
 			DateTime? dtf = selonly ? selection?.Range.From : null;
 			DateTime? dtt = selonly ? selection?.Range.To : null;
@@ -176,7 +176,7 @@ namespace SensorClockViewer.Panels
 		}
 		private async void Delete_Click(object sender, RoutedEventArgs e)
 		{
-			if(dbOperateService == null) { Debug.Print("ERROR: dbOperateService is null"); return; }
+			if(dbOperateService == null) { Debug.Print("[LiveDbEditPanel] dbOperateService is null"); return; }
 			bool selonly = TargetRadio.SelectedIndex == (int)TargetRange.Selected;
 			var rconf = await MessageBoxes.ShowConfirmAsync(this, "Delete", string.Format("Are you sure to delete the data for the {0} range?", selonly ? "selected" : "entire"), "Delete");
 			if(rconf != ContentDialogResult.Primary) { return; }

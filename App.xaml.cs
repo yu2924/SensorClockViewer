@@ -60,10 +60,10 @@ namespace SensorClockViewer
 				var r = await MessageBoxes.ShowConfirmAsync(MainWindow.Content, "Error", "Failed to load the database.\nDo you want to recreate the database?", "Recreate");
 				if(r != ContentDialogResult.Primary) { return; }
 				LiveDbOperateService.CloseDbFile();
-				if(System.IO.Path.Exists(LiveDbPath)) { try { System.IO.File.Delete(LiveDbPath); } catch { Debug.Print("File.Delete() failed"); } }
+				if(System.IO.Path.Exists(LiveDbPath)) { try { System.IO.File.Delete(LiveDbPath); } catch { Debug.Print("[App] File.Delete() failed"); } }
 				if(!LiveDbOperateService.OpenDbFile(LiveDbPath))
 				{
-					if(System.IO.Path.Exists(LiveDbPath)) { try { System.IO.File.Delete(LiveDbPath); } catch { Debug.Print("File.Delete() failed"); } }
+					if(System.IO.Path.Exists(LiveDbPath)) { try { System.IO.File.Delete(LiveDbPath); } catch { Debug.Print("[App] File.Delete() failed"); } }
 					await MessageBoxes.ShowAsync(MainWindow.Content, "Error", "Failed to recreate the database.\nPlease check the file system and restart.");
 				}
 			}

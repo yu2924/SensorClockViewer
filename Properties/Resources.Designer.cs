@@ -276,14 +276,5 @@ namespace SensorClockViewer.Properties {
                 return ResourceManager.GetString("licenses", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   https://github.com/yu2924/SensorClockViewer に類似しているローカライズされた文字列を検索します。
-        /// </summary>
-        internal static string projecturl {
-            get {
-                return ResourceManager.GetString("projecturl", resourceCulture);
-            }
-        }
     }
 }

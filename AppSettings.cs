@@ -105,7 +105,7 @@ namespace SensorClockViewer
 					string json = File.ReadAllText(persistencePath);
 					rawProperties = JsonSerializer.Deserialize<RawProperties>(json) ?? new RawProperties();
 				}
-				catch { Debug.Print("AppSettings: JsonSerializer.Deserialize() failed"); }
+				catch { Debug.Print("[AppSettings] JsonSerializer.Deserialize() failed"); }
 			}
 			SetDirty(false);
 			FirePropertyChanged(null);

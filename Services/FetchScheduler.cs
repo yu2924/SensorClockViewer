@@ -28,7 +28,7 @@ namespace SensorClockViewer.Services
 		public void Start()
 		{
 			Stop();
-			// Debug.Print("FetchScheduler: Start()");
+			// Debug.Print("[FetchScheduler] Start()");
 			autoFetchCts = new CancellationTokenSource();
 			autoFetchTask = RunAsync(autoFetchCts.Token);
 		}
@@ -38,7 +38,7 @@ namespace SensorClockViewer.Services
 			autoFetchCts?.Dispose();
 			autoFetchCts = null;
 			autoFetchTask = null;
-			// Debug.Print("FetchScheduler: AutoFetchStop");
+			// Debug.Print("[FetchScheduler] AutoFetchStop");
 		}
 		private async Task RunAsync(CancellationToken ct)
 		{
@@ -50,7 +50,7 @@ namespace SensorClockViewer.Services
 				catch(OperationCanceledException) { break; }
 				if(!ct.IsCancellationRequested)
 				{
-					// Debug.Print("FetchScheduler: invokeTask");
+					// Debug.Print("[FetchScheduler] invokeTask");
 					await dbOperateService.FetchAllAsync();
 				}
 			}

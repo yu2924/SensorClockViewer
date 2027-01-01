@@ -133,7 +133,7 @@ namespace SensorClockViewer.Controls
 		{
 			ElementTheme theme = ActualTheme;
 			ResourceDictionary? themedic = Resources[theme.ToString()] as ResourceDictionary;
-			if(themedic == null) { Debug.Print("PlotLaneControl: theme dictionary no found"); return; }
+			if(themedic == null) { Debug.Print("[PlotLaneControl] theme dictionary no found"); return; }
 			ScottPlot.Color figurebackgroundcolor = ConvertColorFromBrush(Background);
 			ScottPlot.Color tonecolor = ConvertColorFromBrush(ToneBrush);
 			ScottPlot.Color databackgroundcolor = ConvertColorFromDic(themedic["DataBackgroundColor"]).MixedWith(tonecolor, (double)tonecolor.A / 255.0);

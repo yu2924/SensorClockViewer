@@ -101,13 +101,13 @@ namespace SensorClockViewer.Panels
 		}
 		private void ReflectSelectionToTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[ArchDbTrimPanel] selection is null"); return; }
 			SelFromTextBox.Text = selection.Range.From.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 			SelToTextBox.Text = selection.Range.To.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 		}
 		private void ReflectSelectionFromTextBoxes()
 		{
-			if(selection == null) { Debug.Print("ERROR: selection is null"); return; }
+			if(selection == null) { Debug.Print("[ArchDbTrimPanel] selection is null"); return; }
 			bool rf = DateTime.TryParse(SelFromTextBox.Text, out DateTime locdtf);
 			bool rt = DateTime.TryParse(SelToTextBox.Text, out DateTime locdtt);
 			if(rf && rt) { selection.Range = new Controls.EditSelection.DateTimeRange(locdtf.ToUniversalTime(), locdtt.ToUniversalTime()); }
@@ -128,7 +128,7 @@ namespace SensorClockViewer.Panels
 		}
 		private async void Delete_Click(object sender, RoutedEventArgs e)
 		{
-			if(dbOperateService == null) { Debug.Print("ERROR: dbOperateService is null"); return; }
+			if(dbOperateService == null) { Debug.Print("[ArchDbTrimPanel] dbOperateService is null"); return; }
 			var rconf = await MessageBoxes.ShowConfirmAsync(this, "Delete", "Are you sure to delete the data for the selected range?", "Delete");
 			if(rconf != ContentDialogResult.Primary) { return; }
 			DateTime? dtf = selection?.Range.From;
