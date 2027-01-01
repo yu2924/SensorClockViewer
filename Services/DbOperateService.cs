@@ -322,7 +322,7 @@ namespace SensorClockViewer.Services
 #if TEST_ASYNCTASK
 		public async Task<TaskResult> DebugDummyTaskAsync(TaskFlags tf)
 		{
-			if(DbService == null) { return TaskResult.Failed; }
+			if(dbService == null) { return TaskResult.Failed; }
 			if(TaskStatus != TaskFlags.Idle) { return TaskResult.Failed; }
 			TaskStatus = tf;
 			TaskResult r = TaskResult.Failed;
@@ -330,11 +330,13 @@ namespace SensorClockViewer.Services
 			{
 				TaskProgress = -1;
 				var ct = taskCts.Token;
+				Debug.Print("[DbOperateService] DebugDummyTask begin");
 				for(int i = 1; i <= 10; ++i)
 				{
 					try { await Task.Delay(TimeSpan.FromSeconds(1), ct); TaskProgress = i * 0.1; Debug.Print("[DbOperateService] DebugDummyTask count={0}", i); }
 					catch(OperationCanceledException) { r = TaskResult.Canceled; break; }
 				}
+				Debug.Print("[DbOperateService] DebugDummyTask end");
 				if(r != TaskResult.Canceled) { r = TaskResult.Succeeded; }
 			}
 			taskCts = null;

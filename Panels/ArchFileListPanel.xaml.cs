@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using SensorClockViewer.Services;
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -54,17 +55,17 @@ namespace SensorClockViewer.Panels
 			InitializeComponent();
 			UpdateListviewHeaderVisual();
 			UpdateIsOpeningItem();
-			dbOperateService.PropertyChanged += (s, e) =>
+			dbOperateService.PropertyChanged += (s, e) => OnDbOpPropertyChanged(s, e);
+		}
+		private void OnDbOpPropertyChanged(object? sender, PropertyChangedEventArgs e)
+		{
+			if((e.PropertyName == null) || (e.PropertyName == nameof(DbOperateService.DbFilePath)))
 			{
-				if((e.PropertyName == null) || (e.PropertyName == nameof(DbOperateService.DbFilePath)))
-				{
-					UpdateIsOpeningItem();
-				}
-			};
+				DispatcherQueue.TryEnqueue(() => UpdateIsOpeningItem());
+			}
 		}
 		private void UpdateIsOpeningItem()
 		{
-			var app = (App)App.Current;
 			IsOpeningItem = dbOperateService.DbFilePath != null;
 		}
 		// --------------------------------------------------------------------------------

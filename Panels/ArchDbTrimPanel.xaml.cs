@@ -54,6 +54,7 @@ namespace SensorClockViewer.Panels
 		{
 			InitializeComponent();
 			UpdateEnabledState();
+			dbOperateService.PropertyChanged += (s, e) => OnDbOpPropertyChanged(s, e);
 		}
 		private void UpdateEnabledState()
 		{
